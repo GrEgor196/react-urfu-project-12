@@ -10,20 +10,102 @@
 
 ## Стек
 
-- JavaScript
+- JavaScript, React, Vite
+- Mantine
+- Socket.IO
+- Сервер `@hexlet/chat-server`
 
 ## Установка
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+Требуется Node.js 22.20.0 (версия указана в `.node-version`) и npm.
 
 ```bash
 git clone https://github.com/GrEgor196/react-urfu-project-12.git
 cd react-urfu-project-12
+make install
 ```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+Для разработки откройте два терминала. В первом запустите сервер:
+
+```bash
+make start
+```
+
+Во втором запустите Vite:
+
+```bash
+make develop
+```
+
+Откройте http://localhost:5002. Сервер работает на порту 5001;
+Vite проксирует к нему `/api` и `/socket.io`.
+До первой сборки сервер предоставляет API, но ещё не может отдавать фронтенд.
+
+Проверка доступности API (без авторизации возможен ответ `401`):
+
+```bash
+curl -i http://localhost:5001/api/v1/channels
+```
+
+Проверка качества кода и сборка:
+
+```bash
+make lint
+make build
+```
+
+После сборки `make start` отдаёт приложение из `dist` на http://localhost:5001.
+
+## Структура
+
+```text
+index.html
+package.json
+vite.config.js
+Makefile
+src/
+├── index.jsx
+├── init.jsx
+└── App.jsx
+```
+
+`src/index.jsx` открывает Socket.IO-соединение, вызывает `init(socket)` и монтирует
+приложение. Асинхронная функция из `src/init.jsx` принимает внешний сокет и
+возвращает разметку с провайдером Mantine. Собственный CSS не используется.
+
+## Деплой на Render
+
+1. Отправьте ветку `setup-project` в GitHub и создайте Pull Request в `main`.
+2. Зарегистрируйтесь или войдите на https://dashboard.render.com/ и подключите GitHub.
+3. Выберите **New → Web Service** и репозиторий `GrEgor196/react-urfu-project-12`.
+4. Укажите настройки:
+
+| Поле | Значение |
+| --- | --- |
+| Name | `hexlet-chat-gregor` или другое доступное имя |
+| Language / Runtime | `Node` |
+| Branch | `setup-project` для первого деплоя; после слияния PR переключите на `main` |
+| Root Directory | Оставьте пустым |
+| Build Command | `npm ci && make build` |
+| Start Command | `make start` |
+| Instance Type | `Free` |
+| Health Check Path | `/` |
+
+5. Нажмите **Deploy Web Service** и дождитесь успешной сборки и запуска.
+   Версия Node берётся из `.node-version`. Переменную `PORT` предоставляет Render.
+6. Откройте выданный HTTPS-адрес: должна появиться страница **Hexlet Chat**.
+7. Добавьте фактическую ссылку на приложение в начало этого README.
+
+Если PR уже слит, сразу выбирайте ветку `main`. После первого деплоя проверьте,
+что для дальнейших автоматических деплоев выбрана `main`.
+
+Ссылка на приложение будет добавлена после деплоя; приложение пока не опубликовано.
+
+Документация: [Web Services](https://render.com/docs/web-services),
+[Free](https://render.com/docs/free). Бесплатный сервис засыпает после 15 минут
+бездействия, поэтому первое открытие после простоя может занять около минуты.
 
 ---
 

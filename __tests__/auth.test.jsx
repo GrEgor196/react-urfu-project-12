@@ -1,19 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MantineProvider } from '@mantine/core'
-import { MemoryRouter } from 'react-router'
-import App from '../src/App.jsx'
+import renderApp from './renderApp.jsx'
 import useAuthStore from '../src/stores/authStore.js'
 import login from '../src/api/login.js'
-
-const renderApp = (path = '/') => render(
-  <MantineProvider env="test">
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  </MantineProvider>,
-)
 
 const fillLogin = async (user, password = 'admin') => {
   await user.type(screen.getByLabelText(/Имя пользователя/), 'admin')
@@ -23,9 +13,8 @@ const fillLogin = async (user, password = 'admin') => {
 beforeEach(() => {
   useAuthStore.getState().clearAuth()
   localStorage.clear()
+  vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(Response.json([])))
 })
-
-afterEach(cleanup)
 
 describe('Авторизация', () => {
   it('перенаправляет с главной на форму входа без токена', async () => {
@@ -37,9 +26,10 @@ describe('Авторизация', () => {
   it('входит, сохраняет сессию без пароля и блокирует повторную отправку', async () => {
     const user = userEvent.setup()
     let resolveRequest
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise((resolve) => {
-      resolveRequest = resolve
-    }))
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+      if (url !== '/api/v1/login') return Promise.resolve(Response.json([]))
+      return new Promise((resolve) => { resolveRequest = resolve })
+    })
     renderApp('/login')
     await fillLogin(user)
     const submit = screen.getByRole('button', { name: 'Войти' })
@@ -74,7 +64,7 @@ describe('Авторизация', () => {
     await user.type(screen.getByLabelText(/^Пароль/), 'admin')
     await user.click(screen.getByRole('button', { name: 'Войти' }))
     expect(await screen.findByRole('heading', { name: 'Hexlet Chat' })).toBeTruthy()
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/login')).toHaveLength(2)
   })
 
   it('восстанавливает сессию из localStorage и закрывает доступ после выхода', async () => {

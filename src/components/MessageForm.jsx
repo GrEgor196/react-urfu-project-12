@@ -48,6 +48,7 @@ export default function MessageForm({ channelId, connected, onUnauthorized }) {
         <Group wrap="nowrap" align="end">
           <TextInput
             flex={1}
+            miw={0}
             label="Новое сообщение"
             placeholder="Введите сообщение..."
             autoFocus

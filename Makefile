@@ -1,4 +1,4 @@
-.PHONY: install develop build start lint
+.PHONY: install develop build start lint test
 
 install:
 	npm ci
@@ -14,3 +14,6 @@ start:
 
 lint:
 	npm run lint
+
+test:
+	npm test

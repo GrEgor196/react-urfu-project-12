@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Alert, Button, Container, Grid, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core'
-import useAuthStore from '../stores/authStore.js'
 import useChatStore from '../stores/chatStore.js'
 import useChatData from '../hooks/useChatData.js'
 import useChatSocket from '../hooks/useChatSocket.js'
@@ -11,7 +10,6 @@ const ChannelModal = lazy(() => import('../components/ChannelModal.jsx'))
 const ChannelList = lazy(() => import('../components/ChannelList.jsx'))
 
 export default function ChatPage({ socket }) {
-  const username = useAuthStore((state) => state.username)
   const currentChannelId = useChatStore((state) => state.currentChannelId)
   const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId)
   const modal = useChatStore((state) => state.modal)
@@ -45,13 +43,7 @@ export default function ChatPage({ socket }) {
   return (
     <Container component="main" size="xl" py="md">
       <Stack>
-        <Group justify="space-between">
-          <Title order={1}>Hexlet Chat</Title>
-          <Group>
-            <Text>{username}</Text>
-            <Button variant="default" onClick={logout}>Выйти</Button>
-          </Group>
-        </Group>
+        <Title order={1}>Чат</Title>
         {!connected && (
           <Alert color="yellow" title="Нет соединения с чатом">
             Отправка станет доступна после восстановления связи.

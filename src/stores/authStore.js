@@ -6,8 +6,9 @@ const useAuthStore = create(
     (set) => ({
       token: null,
       username: null,
-      setAuth: ({ token, username }) => set({ token, username }),
-      clearAuth: () => set({ token: null, username: null }),
+      sessionVersion: 0,
+      setAuth: ({ token, username }) => set((state) => ({ token, username, sessionVersion: state.sessionVersion + 1 })),
+      clearAuth: () => set((state) => ({ token: null, username: null, sessionVersion: state.sessionVersion + 1 })),
     }),
     {
       name: 'hexlet-chat-auth',

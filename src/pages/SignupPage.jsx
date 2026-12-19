@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { Anchor, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { hasLength, matchesField, useForm } from '@mantine/form'
@@ -7,6 +8,7 @@ import useAuthStore from '../stores/authStore.js'
 import useLogout from '../hooks/useLogout.js'
 
 export default function SignupPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const setAuth = useAuthStore((state) => state.setAuth)
   const logout = useLogout()
@@ -17,11 +19,11 @@ export default function SignupPage() {
     mode: 'uncontrolled',
     initialValues: { username: '', password: '', confirmPassword: '' },
     validate: {
-      username: hasLength({ min: 3, max: 20 }, 'От 3 до 20 символов'),
-      password: (value) => value.length >= 6 ? null : 'Не менее 6 символов',
+      username: hasLength({ min: 3, max: 20 }, t('validation.nameLength', { min: 3, max: 20 })),
+      password: (value) => value.length >= 6 ? null : t('validation.passwordLength', { min: 6 }),
       confirmPassword: (value, values) => value.length === 0
-        ? 'Обязательное поле'
-        : matchesField('password', 'Пароли должны совпадать')(value, values),
+        ? t('validation.required')
+        : matchesField('password', t('validation.passwordsMatch'))(value, values),
     },
   })
 
@@ -43,11 +45,11 @@ export default function SignupPage() {
     } catch (error) {
       if (!active.current || useAuthStore.getState().sessionVersion !== sessionVersion) return
       if (error.status === 409) {
-        form.setFieldError('username', error.message)
+        form.setFieldError('username', t(`errors.${error.code ?? 'unknown'}`))
         usernameInput.current?.focus()
         usernameInput.current?.select()
       } else {
-        setError(error.message)
+        setError(error.code ?? 'unknown')
       }
     }
   }
@@ -56,12 +58,12 @@ export default function SignupPage() {
     <Container component="main" size="xs" py="xl">
       <Paper withBorder p="xl" radius="md">
         <Stack>
-          <Title order={1}>Регистрация</Title>
+          <Title order={1}>{t('auth.signup')}</Title>
           <form noValidate onSubmit={(event) => form.onSubmit(handleSubmit)(event)}>
             <Stack>
               <TextInput
                 ref={usernameInput}
-                label="Имя пользователя"
+                label={t('auth.username')}
                 name="username"
                 autoComplete="username"
                 autoFocus
@@ -71,7 +73,8 @@ export default function SignupPage() {
                 {...form.getInputProps('username')}
               />
               <PasswordInput
-                label="Пароль"
+                visibilityToggleButtonProps={{ 'aria-label': t('auth.togglePassword') }}
+                label={t('auth.password')}
                 name="password"
                 autoComplete="new-password"
                 required
@@ -80,7 +83,8 @@ export default function SignupPage() {
                 {...form.getInputProps('password')}
               />
               <PasswordInput
-                label="Подтвердите пароль"
+                visibilityToggleButtonProps={{ 'aria-label': t('auth.togglePassword') }}
+                label={t('auth.confirmPassword')}
                 name="confirmPassword"
                 autoComplete="new-password"
                 required
@@ -88,11 +92,11 @@ export default function SignupPage() {
                 key={form.key('confirmPassword')}
                 {...form.getInputProps('confirmPassword')}
               />
-              {error && <Text role="alert" c="red">{error}</Text>}
-              <Button type="submit" loading={form.submitting}>Зарегистрироваться</Button>
+              {error && <Text role="alert" c="red">{t(`errors.${error}`)}</Text>}
+              <Button type="submit" loading={form.submitting}>{t('auth.register')}</Button>
             </Stack>
           </form>
-          <Anchor component={Link} to="/login">Уже есть аккаунт? Войти</Anchor>
+          <Anchor component={Link} to="/login">{t('auth.loginLink')}</Anchor>
         </Stack>
       </Paper>
     </Container>

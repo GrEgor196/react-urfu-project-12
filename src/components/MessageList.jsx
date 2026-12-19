@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { ScrollArea, Stack, Text } from '@mantine/core'
 import { useEffect, useRef } from 'react'
 
 export default function MessageList({ messages }) {
+  const { t } = useTranslation()
   const viewport = useRef(null)
   const followMessages = useRef(true)
   const lastMessageId = messages.at(-1)?.id
@@ -25,11 +27,11 @@ export default function MessageList({ messages }) {
         }
       }}
     >
-      <Stack gap="sm" role="log" aria-label="Сообщения канала">
-        {messages.length === 0 && <Text c="dimmed">В этом канале пока нет сообщений</Text>}
+      <Stack gap="sm" role="log" aria-label={t('messages.log')}>
+        {messages.length === 0 && <Text c="dimmed">{t('messages.empty')}</Text>}
         {messages.map((message) => (
           <Text key={message.id}>
-            <Text span fw={700}>{message.username}: </Text>
+            <Text span fw={700}>{t('messages.author', { username: message.username })}</Text>
             {message.body}
           </Text>
         ))}

@@ -1,3 +1,5 @@
+import ApiError from './ApiError.js'
+
 export default async function sendMessage(message, token) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 15000)
@@ -14,19 +16,17 @@ export default async function sendMessage(message, token) {
     })
 
     if (!response.ok) {
-      const error = new Error('Не удалось отправить сообщение. Попробуйте ещё раз.')
-      error.status = response.status
-      throw error
+      throw new ApiError('messageFailed', response.status)
     }
 
     const data = await response.json()
     if (!data?.id || typeof data.body !== 'string' || !data.channelId) {
-      throw new Error('Не удалось подтвердить отправку. Проверьте чат перед повторной попыткой.')
+      throw new ApiError('messageInvalidResponse')
     }
     return data
   } catch (error) {
-    if (error.status || error.message.startsWith('Не удалось')) throw error
-    throw new Error('Не удалось подтвердить отправку. Проверьте подключение и чат перед повторной попыткой.')
+    if (error instanceof ApiError) throw error
+    throw new ApiError('messageUnconfirmed')
   } finally {
     clearTimeout(timeout)
   }

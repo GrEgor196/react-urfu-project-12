@@ -102,6 +102,16 @@ describe('Управление каналами', () => {
     expect(screen.getByRole('button', { name: 'Управление каналом custom' })).toBeTruthy()
   })
 
+  it('возвращает фокус на кнопку меню после Escape без открытия модалки', async () => {
+    mockApi()
+    const { user } = await openChat()
+    const trigger = screen.getByRole('button', { name: 'Управление каналом custom' })
+    await user.click(trigger)
+    await screen.findByRole('menuitem', { name: 'Переименовать' })
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
+
   it('переименовывает по Enter с фокусом и выделением текущего имени', async () => {
     const api = mockApi()
     const { user } = await openChat()

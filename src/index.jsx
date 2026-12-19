@@ -11,7 +11,7 @@ async function start() {
 
 start().catch((error) => {
   socket.disconnect()
-  console.error('Не удалось запустить приложение:', error)
+  console.error(error)
 })
 
 if (import.meta.hot) {

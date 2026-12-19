@@ -143,7 +143,7 @@ describe('Регистрация', () => {
 
   it.each([null, {}, { token: '', username: 'newuser' }])('не принимает некорректный успешный ответ: %j', async (data) => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(data))
-    await expect(signup({ username: 'newuser', password: '123456' })).rejects.toThrow('Не удалось зарегистрироваться')
+    await expect(signup({ username: 'newuser', password: '123456' })).rejects.toMatchObject({ code: 'signupInvalidResponse' })
   })
 })
 

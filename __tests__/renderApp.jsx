@@ -6,6 +6,10 @@ import { MemoryRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from '../src/App.jsx'
 import theme from '../src/theme.js'
+import { I18nextProvider } from 'react-i18next'
+import createI18n from '../src/i18n.js'
+
+const i18n = await createI18n()
 
 const clients = new Set()
 
@@ -22,13 +26,15 @@ export default function renderApp(path = '/', socket = Object.assign(new EventEm
   clients.add(queryClient)
   return {
     ...render(
-      <MantineProvider env="test" theme={theme}>
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter initialEntries={[path]}>
-            <App socket={socket} />
-          </MemoryRouter>
-        </QueryClientProvider>
-      </MantineProvider>,
+      <I18nextProvider i18n={i18n}>
+        <MantineProvider env="test" theme={theme}>
+          <QueryClientProvider client={queryClient}>
+            <MemoryRouter initialEntries={[path]}>
+              <App socket={socket} />
+            </MemoryRouter>
+          </QueryClientProvider>
+        </MantineProvider>
+      </I18nextProvider>,
     ),
     queryClient,
     socket,

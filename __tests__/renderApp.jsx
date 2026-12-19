@@ -8,6 +8,8 @@ import App from '../src/App.jsx'
 import theme from '../src/theme.js'
 import { I18nextProvider } from 'react-i18next'
 import createI18n from '../src/i18n.js'
+import AppNotifications from '../src/components/AppNotifications.jsx'
+import { notifications } from '@mantine/notifications'
 
 const i18n = await createI18n()
 
@@ -17,6 +19,7 @@ afterEach(() => {
   cleanup()
   clients.forEach((client) => client.clear())
   clients.clear()
+  notifications.clean()
 })
 
 export default function renderApp(path = '/', socket = Object.assign(new EventEmitter(), { connected: true })) {
@@ -29,6 +32,7 @@ export default function renderApp(path = '/', socket = Object.assign(new EventEm
       <I18nextProvider i18n={i18n}>
         <MantineProvider env="test" theme={theme}>
           <QueryClientProvider client={queryClient}>
+            <AppNotifications socket={socket} />
             <MemoryRouter initialEntries={[path]}>
               <App socket={socket} />
             </MemoryRouter>

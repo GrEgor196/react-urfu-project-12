@@ -8,6 +8,7 @@ import useChatStore from '../stores/chatStore.js'
 import mutateChannel from '../api/channels.js'
 import cacheChannel from '../utils/channelCache.js'
 import useToast from '../hooks/useToast.js'
+import cleanText from '../utils/cleanText.js'
 
 export default function ChannelModal({ channels, connected, onUnauthorized }) {
   const { t } = useTranslation()
@@ -20,13 +21,14 @@ export default function ChannelModal({ channels, connected, onUnauthorized }) {
   const channel = channels.find(({ id }) => id === modal.channelId)
   const [error, setError] = useState(null)
   const form = useForm({
-    initialValues: { name: channel?.name ?? '' },
+    initialValues: { name: cleanText(channel?.name ?? '') },
     validate: {
       name: (value) => {
-        const lengthError = hasLength({ min: 3, max: 20 }, t('validation.nameLength', { min: 3, max: 20 }))(value)
+        const cleanedName = cleanText(value.trim())
+        const lengthError = hasLength({ min: 3, max: 20 }, t('validation.nameLength', { min: 3, max: 20 }))(cleanedName)
         if (lengthError) return lengthError
         return channels.some((item) => item.id !== modal.channelId
-          && item.name.trim().toLowerCase() === value.trim().toLowerCase())
+          && cleanText(item.name.trim()).toLowerCase() === cleanedName.toLowerCase())
           ? t('validation.uniqueChannel')
           : null
       },
@@ -77,7 +79,7 @@ export default function ChannelModal({ channels, connected, onUnauthorized }) {
         : form.onSubmit(({ name }) => submit(name.trim()))}>
         <Stack>
           {modal.type === 'remove' ? (
-            <Text>{t('channels.confirmRemove', { name: channel?.name })}</Text>
+            <Text>{t('channels.confirmRemove', { name: cleanText(channel?.name) })}</Text>
           ) : (
             <TextInput
               label={t('channels.name')}

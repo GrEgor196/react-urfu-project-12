@@ -1,4 +1,5 @@
 import ApiError from './ApiError.js'
+import cleanText from '../utils/cleanText.js'
 
 export default async function sendMessage(message, token) {
   const controller = new AbortController()
@@ -11,7 +12,7 @@ export default async function sendMessage(message, token) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(message),
+      body: JSON.stringify({ ...message, body: cleanText(message.body) }),
       signal: controller.signal,
     })
 

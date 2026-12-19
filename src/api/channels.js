@@ -1,4 +1,5 @@
 import ApiError from './ApiError.js'
+import cleanText from '../utils/cleanText.js'
 
 export default async function mutateChannel({ type, id, name }, token) {
   const methods = { add: 'POST', rename: 'PATCH', remove: 'DELETE' }
@@ -12,7 +13,7 @@ export default async function mutateChannel({ type, id, name }, token) {
         Authorization: `Bearer ${token}`,
         ...(type !== 'remove' && { 'Content-Type': 'application/json' }),
       },
-      ...(type !== 'remove' && { body: JSON.stringify({ name }) }),
+      ...(type !== 'remove' && { body: JSON.stringify({ name: cleanText(name) }) }),
       signal: controller.signal,
     })
     if (!response.ok) {

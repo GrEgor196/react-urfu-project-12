@@ -1,0 +1,50 @@
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import useAuthStore from '../stores/authStore.js'
+import cacheMessage from '../utils/messageCache.js'
+
+export default function useChatSocket(socket) {
+  const token = useAuthStore((state) => state.token)
+  const queryClient = useQueryClient()
+  const subscribe = useCallback((onChange) => {
+    if (!socket) return () => {}
+    socket.on('connect', onChange)
+    socket.on('disconnect', onChange)
+    socket.on('connect_error', onChange)
+    return () => {
+      socket.off('connect', onChange)
+      socket.off('disconnect', onChange)
+      socket.off('connect_error', onChange)
+    }
+  }, [socket])
+  const connected = useSyncExternalStore(subscribe, () => Boolean(socket?.connected), () => false)
+
+  useEffect(() => {
+    if (!socket || !token) return
+    let active = true
+    const isCurrentSession = () => active && useAuthStore.getState().token === token
+    const onMessage = async (message) => {
+      if (!isCurrentSession() || !message?.id) return
+      await cacheMessage(queryClient, token, message)
+      if (isCurrentSession()) {
+        // A fresh snapshot also covers messages missed during an in-flight request.
+        await queryClient.invalidateQueries({ queryKey: ['chat', token, 'messages'] })
+      }
+    }
+    const onConnect = () => {
+      if (isCurrentSession()) {
+        queryClient.invalidateQueries({ queryKey: ['chat', token] })
+      }
+    }
+    socket.on('newMessage', onMessage)
+    socket.on('connect', onConnect)
+
+    return () => {
+      active = false
+      socket.off('newMessage', onMessage)
+      socket.off('connect', onConnect)
+    }
+  }, [socket, token, queryClient])
+
+  return connected
+}

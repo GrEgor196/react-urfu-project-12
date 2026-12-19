@@ -1,25 +1,71 @@
-import { Button, Group, TextInput } from '@mantine/core'
+import { useState } from 'react'
+import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import sendMessage from '../api/sendMessage.js'
+import useAuthStore from '../stores/authStore.js'
+import cacheMessage from '../utils/messageCache.js'
 
-export default function MessageForm({ channelId }) {
+export default function MessageForm({ channelId, connected, onUnauthorized }) {
+  const token = useAuthStore((state) => state.token)
+  const username = useAuthStore((state) => state.username)
+  const queryClient = useQueryClient()
+  const [error, setError] = useState(null)
+  const mutation = useMutation({
+    mutationFn: (body) => sendMessage({ body, channelId, username }, token),
+    retry: false,
+    networkMode: 'always',
+    onSuccess: async (message) => {
+      await cacheMessage(queryClient, token, message)
+      if (useAuthStore.getState().token === token) {
+        queryClient.invalidateQueries({ queryKey: ['chat', token, 'messages'] })
+      }
+    },
+  })
   const form = useForm({
-    mode: 'uncontrolled',
     initialValues: { body: '' },
+    validate: { body: (value) => value.trim() ? null : 'Введите сообщение' },
   })
 
+  const handleSubmit = async ({ body }) => {
+    if (!channelId || !connected || mutation.isPending || form.submitting) return
+    setError(null)
+    try {
+      await mutation.mutateAsync(body.trim())
+      form.reset()
+    } catch (error) {
+      if (error.status === 401 && useAuthStore.getState().token === token) {
+        onUnauthorized()
+      } else {
+        setError(error.message)
+      }
+    }
+  }
+
   return (
-    <form onSubmit={(event) => event.preventDefault()}>
-      <Group wrap="nowrap" align="end">
-        <TextInput
-          flex={1}
-          label="Новое сообщение"
-          placeholder="Введите сообщение..."
-          disabled={!channelId}
-          key={form.key('body')}
-          {...form.getInputProps('body')}
-        />
-        <Button type="submit" disabled>Отправить</Button>
-      </Group>
+    <form onSubmit={form.onSubmit(handleSubmit)}>
+      <Stack gap="xs">
+        <Group wrap="nowrap" align="end">
+          <TextInput
+            flex={1}
+            label="Новое сообщение"
+            placeholder="Введите сообщение..."
+            autoFocus
+            disabled={!channelId}
+            readOnly={mutation.isPending}
+            key={form.key('body')}
+            {...form.getInputProps('body')}
+          />
+          <Button
+            type="submit"
+            loading={mutation.isPending}
+            disabled={!channelId || !connected || !form.values.body.trim()}
+          >
+            Отправить
+          </Button>
+        </Group>
+        {error && <Text c="red" role="alert">{error}</Text>}
+      </Stack>
     </form>
   )
 }

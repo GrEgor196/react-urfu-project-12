@@ -126,14 +126,15 @@ describe('Инициализация чата', () => {
     expect(useChatStore.getState().currentChannelId).toBe('2')
   })
 
-  it('не отправляет сообщения на этом этапе', async () => {
+  it('не отправляет пустые сообщения', async () => {
     const user = userEvent.setup()
     const fetchMock = mockChat()
     renderApp()
     await screen.findByText('Привет из general')
     const input = screen.getByLabelText('Новое сообщение')
-    await user.type(input, 'Черновик{Enter}')
-    expect(input.value).toBe('Черновик')
+    await user.type(input, '   {Enter}')
+    expect(input.value).toBe('   ')
+    expect(screen.getByRole('button', { name: 'Отправить' }).disabled).toBe(true)
     expect(fetchMock).toHaveBeenCalledTimes(2)
     const log = screen.getByRole('log', { name: 'Сообщения канала' })
     expect(within(log).queryByText('Черновик')).toBeNull()

@@ -3,15 +3,17 @@ import { Alert, Button, Container, Grid, Group, Loader, Paper, Stack, Text, Titl
 import useAuthStore from '../stores/authStore.js'
 import useChatStore from '../stores/chatStore.js'
 import useChatData from '../hooks/useChatData.js'
+import useChatSocket from '../hooks/useChatSocket.js'
 import ChannelList from '../components/ChannelList.jsx'
 import MessageList from '../components/MessageList.jsx'
 import MessageForm from '../components/MessageForm.jsx'
 
-export default function ChatPage() {
+export default function ChatPage({ socket }) {
   const username = useAuthStore((state) => state.username)
   const currentChannelId = useChatStore((state) => state.currentChannelId)
   const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId)
   const { channels, messages, logout } = useChatData()
+  const connected = useChatSocket(socket)
   const channelList = channels.data ?? []
   const currentChannel = channelList.find(({ id }) => id === currentChannelId)
     ?? channelList.find(({ name }) => name === 'general')
@@ -26,6 +28,7 @@ export default function ChatPage() {
   }, [channels.isSuccess, messages.isSuccess, channelId, currentChannelId, setCurrentChannelId])
 
   const isError = channels.isError || messages.isError
+  const hasData = channels.data !== undefined && messages.data !== undefined
   const isLoading = channels.isPending || messages.isPending
 
   return (
@@ -38,7 +41,12 @@ export default function ChatPage() {
             <Button variant="default" onClick={logout}>Выйти</Button>
           </Group>
         </Group>
-        {isError ? (
+        {!connected && (
+          <Alert color="yellow" title="Нет соединения с чатом">
+            Отправка станет доступна после восстановления связи.
+          </Alert>
+        )}
+        {isError && (
           <Alert color="red" title="Не удалось загрузить данные чата">
             <Stack gap="sm">
               <Text>Проверьте подключение и попробуйте ещё раз.</Text>
@@ -53,12 +61,13 @@ export default function ChatPage() {
               </Button>
             </Stack>
           </Alert>
-        ) : isLoading ? (
+        )}
+        {!hasData && isLoading && !isError ? (
           <Group role="status" aria-label="Загрузка чата" justify="center" py="xl">
             <Loader size="sm" />
             <Text>Загрузка чата...</Text>
           </Group>
-        ) : (
+        ) : hasData ? (
           <Paper withBorder>
             <Grid gutter={0}>
               <Grid.Col span={{ base: 12, sm: 3 }}>
@@ -68,13 +77,13 @@ export default function ChatPage() {
                 <Stack p="md">
                   <Title order={2} size="h4">{currentChannel ? `# ${currentChannel.name}` : 'Выберите канал'}</Title>
                   <Text size="sm" c="dimmed">Сообщений: {channelMessages.length}</Text>
-                  <MessageList messages={channelMessages} />
-                  <MessageForm key={channelId} channelId={channelId} />
+                  <MessageList key={`messages-${channelId}`} messages={channelMessages} />
+                  <MessageForm key={`form-${channelId}`} channelId={channelId} connected={connected} onUnauthorized={logout} />
                 </Stack>
               </Grid.Col>
             </Grid>
           </Paper>
-        )}
+        ) : null}
       </Stack>
     </Container>
   )

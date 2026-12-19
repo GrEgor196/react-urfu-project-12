@@ -1,12 +1,14 @@
-import { Container, Stack, Text, Title } from '@mantine/core'
+import { Route, Routes } from 'react-router'
+import ChatPage from './pages/ChatPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
 
 export default function App() {
   return (
-    <Container component="main" size="sm" py="xl">
-      <Stack gap="sm">
-        <Title order={1}>Hexlet Chat</Title>
-        <Text c="dimmed">Приложение готово к разработке.</Text>
-      </Stack>
-    </Container>
+    <Routes>
+      <Route path="/" element={<ChatPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   )
 }

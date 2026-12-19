@@ -12,6 +12,7 @@
 
 - JavaScript, React, Vite
 - Mantine
+- React Router, `@mantine/form`
 - Socket.IO
 - Сервер `@hexlet/chat-server`
 
@@ -68,12 +69,20 @@ Makefile
 src/
 ├── index.jsx
 ├── init.jsx
-└── App.jsx
+├── App.jsx
+└── pages/
+    ├── ChatPage.jsx
+    ├── LoginPage.jsx
+    └── NotFoundPage.jsx
 ```
 
 `src/index.jsx` открывает Socket.IO-соединение, вызывает `init(socket)` и монтирует
 приложение. Асинхронная функция из `src/init.jsx` принимает внешний сокет и
 возвращает разметку с провайдером Mantine. Собственный CSS не используется.
+
+Маршруты: `/` — главная страница, `/login` — форма входа,
+остальные адреса — страница 404. Форма использует `useForm` из `@mantine/form`;
+отправка данных и авторизация будут добавлены на следующем этапе.
 
 ## Деплой на Render
 

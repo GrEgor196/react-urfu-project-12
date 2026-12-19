@@ -222,7 +222,7 @@ describe('Отправка и получение сообщений', () => {
     }))
     try {
       const result = sendMessage({ body: 'Текст', channelId: '1', username: 'admin' }, 'test-token')
-      const assertion = expect(result).rejects.toThrow('Не удалось подтвердить отправку')
+      const assertion = expect(result).rejects.toMatchObject({ code: 'messageUnconfirmed' })
       await vi.advanceTimersByTimeAsync(15000)
       await assertion
     } finally {

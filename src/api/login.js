@@ -1,4 +1,4 @@
-const serverError = 'Не удалось войти. Попробуйте ещё раз позже.'
+import ApiError from './ApiError.js'
 
 export default async function login(credentials) {
   let response
@@ -9,21 +9,21 @@ export default async function login(credentials) {
       body: JSON.stringify(credentials),
     })
   } catch {
-    throw new Error('Ошибка сети. Проверьте подключение и попробуйте ещё раз.')
+    throw new ApiError('network')
   }
 
   if (response.status === 401) {
-    throw new Error('Неверные имя пользователя или пароль')
+    throw new ApiError('invalidCredentials', 401)
   }
   if (!response.ok) {
-    throw new Error(serverError)
+    throw new ApiError('loginFailed', response.status)
   }
 
   const data = await response.json().catch(() => {
-    throw new Error(serverError)
+    throw new ApiError('loginFailed')
   })
   if (typeof data?.token !== 'string' || !data.token || typeof data.username !== 'string') {
-    throw new Error(serverError)
+    throw new ApiError('loginFailed')
   }
   return { token: data.token, username: data.username }
 }

@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { Anchor, Button, Container, Group, Paper, Text } from '@mantine/core'
 import { Link, useNavigate } from 'react-router'
 import useAuthStore from '../stores/authStore.js'
 import useLogout from '../hooks/useLogout.js'
 
 export default function Header() {
+  const { t } = useTranslation()
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
   const logout = useLogout()
@@ -13,7 +15,7 @@ export default function Header() {
     <Paper component="header" withBorder radius={0}>
       <Container size="xl" py="sm">
         <Group justify="space-between">
-          <Anchor component={Link} to="/" fw={700} fz="xl">Hexlet Chat</Anchor>
+          <Anchor component={Link} to="/" fw={700} fz="xl">{t('app.name')}</Anchor>
           {token && (
             <Group>
               <Text>{username}</Text>
@@ -21,7 +23,7 @@ export default function Header() {
                 logout()
                 navigate('/login', { replace: true })
               }}>
-                Выйти
+                {t('common.logout')}
               </Button>
             </Group>
           )}

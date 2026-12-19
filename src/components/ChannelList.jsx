@@ -1,19 +1,22 @@
+import { useTranslation } from 'react-i18next'
 import { ActionIcon, Button, Group, Menu, ScrollArea, Stack, Text, Title } from '@mantine/core'
 import useChatStore from '../stores/chatStore.js'
 
 export default function ChannelList({ channels, currentChannelId, onSelect, connected }) {
+  const { t } = useTranslation()
   const openModal = useChatStore((state) => state.openModal)
+  const modalOpen = useChatStore((state) => state.modal !== null)
   return (
     <Stack p="md">
       <Group justify="space-between" wrap="nowrap">
-        <Title order={2} size="h4">Каналы</Title>
-        <ActionIcon aria-label="Добавить канал" variant="subtle" disabled={!connected} onClick={() => openModal('add')}>
+        <Title order={2} size="h4">{t('channels.title')}</Title>
+        <ActionIcon aria-label={t('channels.add')} variant="subtle" disabled={!connected} onClick={() => openModal('add')}>
           +
         </ActionIcon>
       </Group>
       <ScrollArea h={{ base: 120, sm: 480 }} scrollbars="y" offsetScrollbars>
-        <Stack gap="xs" component="nav" aria-label="Каналы">
-          {channels.length === 0 && <Text c="dimmed">Каналов пока нет</Text>}
+        <Stack gap="xs" component="nav" aria-label={t('channels.title')}>
+          {channels.length === 0 && <Text c="dimmed">{t('channels.empty')}</Text>}
           {channels.map((channel) => (
             <Group key={channel.id} gap={4} wrap="nowrap" miw={0}>
               <Button
@@ -22,20 +25,20 @@ export default function ChannelList({ channels, currentChannelId, onSelect, conn
                 variant={channel.id === currentChannelId ? 'filled' : 'subtle'}
                 aria-pressed={channel.id === currentChannelId}
                 onClick={() => onSelect(channel.id)}
-                title={`# ${channel.name}`}
+                title={t('channels.label', { name: channel.name })}
               >
-                <Text span truncate inherit>{`# ${channel.name}`}</Text>
+                <Text span truncate inherit>{t('channels.label', { name: channel.name })}</Text>
               </Button>
               {channel.removable && (
-                <Menu withinPortal position="bottom-end">
+                <Menu withinPortal position="bottom-end" returnFocus={!modalOpen}>
                   <Menu.Target>
-                    <ActionIcon variant="subtle" aria-label={`Управление каналом ${channel.name}`} disabled={!connected}>
+                    <ActionIcon variant="subtle" aria-label={t('channels.manage', { name: channel.name })} disabled={!connected}>
                       ⋮
                     </ActionIcon>
                   </Menu.Target>
                   <Menu.Dropdown>
-                    <Menu.Item onClick={() => openModal('rename', channel.id)}>Переименовать</Menu.Item>
-                    <Menu.Item color="red" onClick={() => openModal('remove', channel.id)}>Удалить</Menu.Item>
+                    <Menu.Item onClick={() => openModal('rename', channel.id)}>{t('channels.rename')}</Menu.Item>
+                    <Menu.Item color="red" onClick={() => openModal('remove', channel.id)}>{t('channels.remove')}</Menu.Item>
                   </Menu.Dropdown>
                 </Menu>
               )}

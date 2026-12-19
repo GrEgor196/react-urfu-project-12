@@ -105,6 +105,6 @@ describe('Авторизация', () => {
     null,
   ])('не принимает некорректный успешный ответ: %j', async (data) => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(data))
-    await expect(login({ username: 'admin', password: 'admin' })).rejects.toThrow('Не удалось войти')
+    await expect(login({ username: 'admin', password: 'admin' })).rejects.toMatchObject({ code: 'loginFailed' })
   })
 })

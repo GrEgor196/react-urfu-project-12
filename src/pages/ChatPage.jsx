@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { lazy, Suspense, useEffect } from 'react'
 import { Alert, Button, Container, Grid, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core'
 import useChatStore from '../stores/chatStore.js'
@@ -10,6 +11,7 @@ const ChannelModal = lazy(() => import('../components/ChannelModal.jsx'))
 const ChannelList = lazy(() => import('../components/ChannelList.jsx'))
 
 export default function ChatPage({ socket }) {
+  const { t } = useTranslation()
   const currentChannelId = useChatStore((state) => state.currentChannelId)
   const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId)
   const modal = useChatStore((state) => state.modal)
@@ -43,16 +45,16 @@ export default function ChatPage({ socket }) {
   return (
     <Container component="main" size="xl" py="md">
       <Stack>
-        <Title order={1}>Чат</Title>
+        <Title order={1}>{t('app.chat')}</Title>
         {!connected && (
-          <Alert color="yellow" title="Нет соединения с чатом">
-            Отправка станет доступна после восстановления связи.
+          <Alert color="yellow" title={t('connection.title')}>
+            {t('connection.description')}
           </Alert>
         )}
         {isError && (
-          <Alert color="red" title="Не удалось загрузить данные чата">
+          <Alert color="red" title={t('errors.chatLoad')}>
             <Stack gap="sm">
-              <Text>Проверьте подключение и попробуйте ещё раз.</Text>
+              <Text>{t('errors.retryAdvice')}</Text>
               <Button
                 onClick={() => {
                   if (channels.isError) channels.refetch()
@@ -60,28 +62,28 @@ export default function ChatPage({ socket }) {
                 }}
                 loading={channels.isFetching || messages.isFetching}
               >
-                Повторить
+                {t('common.retry')}
               </Button>
             </Stack>
           </Alert>
         )}
         {!hasData && isLoading && !isError ? (
-          <Group role="status" aria-label="Загрузка чата" justify="center" py="xl">
+          <Group role="status" aria-label={t('loading.chat')} justify="center" py="xl">
             <Loader size="sm" />
-            <Text>Загрузка чата...</Text>
+            <Text>{t('loading.chatText')}</Text>
           </Group>
         ) : hasData ? (
           <Paper withBorder>
             <Grid gutter={0}>
               <Grid.Col span={{ base: 12, sm: 3 }} miw={0}>
-                <Suspense fallback={<Loader size="sm" role="status" aria-label="Загрузка списка каналов" />}>
+                <Suspense fallback={<Loader size="sm" role="status" aria-label={t('loading.channels')} />}>
                   <ChannelList channels={channelList} currentChannelId={channelId} onSelect={setCurrentChannelId} connected={connected} />
                 </Suspense>
               </Grid.Col>
               <Grid.Col span={{ base: 12, sm: 9 }} miw={0}>
                 <Stack p="md" miw={0}>
-                  <Title order={2} size="h4" lineClamp={1} title={currentChannel?.name}>{currentChannel ? `# ${currentChannel.name}` : 'Выберите канал'}</Title>
-                  <Text size="sm" c="dimmed">Сообщений: {channelMessages.length}</Text>
+                  <Title order={2} size="h4" lineClamp={1} title={currentChannel?.name}>{currentChannel ? t('channels.label', { name: currentChannel.name }) : t('channels.select')}</Title>
+                  <Text size="sm" c="dimmed">{t('messages.count', { count: channelMessages.length })}</Text>
                   <MessageList key={`messages-${channelId}`} messages={channelMessages} />
                   <MessageForm key={`form-${channelId}`} channelId={channelId} connected={connected} onUnauthorized={logout} />
                 </Stack>
@@ -90,7 +92,7 @@ export default function ChatPage({ socket }) {
           </Paper>
         ) : null}
         {modal && (
-          <Suspense fallback={<Loader size="sm" role="status" aria-label="Загрузка окна" />}>
+          <Suspense fallback={<Loader size="sm" role="status" aria-label={t('loading.modal')} />}>
             <ChannelModal key={`${modal.type}-${modal.channelId}`} channels={channelList} connected={connected} onUnauthorized={logout} />
           </Suspense>
         )}

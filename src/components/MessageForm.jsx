@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
@@ -7,6 +8,7 @@ import useAuthStore from '../stores/authStore.js'
 import cacheMessage from '../utils/messageCache.js'
 
 export default function MessageForm({ channelId, connected, onUnauthorized }) {
+  const { t } = useTranslation()
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
   const queryClient = useQueryClient()
@@ -24,7 +26,7 @@ export default function MessageForm({ channelId, connected, onUnauthorized }) {
   })
   const form = useForm({
     initialValues: { body: '' },
-    validate: { body: (value) => value.trim() ? null : 'Введите сообщение' },
+    validate: { body: (value) => value.trim() ? null : t('validation.messageRequired') },
   })
 
   const handleSubmit = async ({ body }) => {
@@ -37,7 +39,7 @@ export default function MessageForm({ channelId, connected, onUnauthorized }) {
       if (error.status === 401 && useAuthStore.getState().token === token) {
         onUnauthorized()
       } else {
-        setError(error.message)
+        setError(error.code ?? 'unknown')
       }
     }
   }
@@ -49,8 +51,8 @@ export default function MessageForm({ channelId, connected, onUnauthorized }) {
           <TextInput
             flex={1}
             miw={0}
-            label="Новое сообщение"
-            placeholder="Введите сообщение..."
+            label={t('messages.label')}
+            placeholder={t('messages.placeholder')}
             autoFocus
             disabled={!channelId}
             readOnly={mutation.isPending}
@@ -62,10 +64,10 @@ export default function MessageForm({ channelId, connected, onUnauthorized }) {
             loading={mutation.isPending}
             disabled={!channelId || !connected || !form.values.body.trim()}
           >
-            Отправить
+            {t('messages.send')}
           </Button>
         </Group>
-        {error && <Text c="red" role="alert">{error}</Text>}
+        {error && <Text c="red" role="alert">{t(`errors.${error}`)}</Text>}
       </Stack>
     </form>
   )

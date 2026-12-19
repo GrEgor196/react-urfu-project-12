@@ -1,3 +1,5 @@
+import ApiError from './ApiError.js'
+
 export default async function signup({ username, password }) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 15000)
@@ -9,19 +11,17 @@ export default async function signup({ username, password }) {
       signal: controller.signal,
     })
     if (response.status === 409) {
-      const error = new Error('Такой пользователь уже существует')
-      error.status = 409
-      throw error
+      throw new ApiError('usernameTaken', 409)
     }
-    if (!response.ok) throw new Error('Не удалось зарегистрироваться. Попробуйте ещё раз позже.')
+    if (!response.ok) throw new ApiError('signupFailed', response.status)
     const data = await response.json()
     if (typeof data?.token !== 'string' || !data.token || typeof data.username !== 'string') {
-      throw new Error('Не удалось зарегистрироваться. Некорректный ответ сервера.')
+      throw new ApiError('signupInvalidResponse')
     }
     return { token: data.token, username: data.username }
   } catch (error) {
-    if (error.status || error.message.startsWith('Не удалось')) throw error
-    throw new Error('Не удалось подтвердить регистрацию. Проверьте подключение и попробуйте войти в аккаунт.')
+    if (error instanceof ApiError) throw error
+    throw new ApiError('signupUnconfirmed')
   } finally {
     clearTimeout(timeout)
   }

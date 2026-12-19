@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Anchor, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
@@ -6,6 +7,7 @@ import login from '../api/login.js'
 import useAuthStore from '../stores/authStore.js'
 
 export default function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const setAuth = useAuthStore((state) => state.setAuth)
   const [error, setError] = useState(null)
@@ -28,7 +30,7 @@ export default function LoginPage() {
       navigate('/', { replace: true })
     } catch (error) {
       if (useAuthStore.getState().sessionVersion !== sessionVersion) return
-      setError(error.message)
+      setError(error.code ?? 'unknown')
     }
   }
 
@@ -36,11 +38,11 @@ export default function LoginPage() {
     <Container component="main" size="xs" py="xl">
       <Paper withBorder p="xl" radius="md">
         <Stack>
-          <Title order={1}>Войти</Title>
+          <Title order={1}>{t('auth.login')}</Title>
           <form onSubmit={form.onSubmit(handleSubmit)}>
             <Stack>
               <TextInput
-                label="Имя пользователя"
+                label={t('auth.username')}
                 name="username"
                 autoComplete="username"
                 autoFocus
@@ -50,7 +52,8 @@ export default function LoginPage() {
                 {...form.getInputProps('username')}
               />
               <PasswordInput
-                label="Пароль"
+                visibilityToggleButtonProps={{ 'aria-label': t('auth.togglePassword') }}
+                label={t('auth.password')}
                 name="password"
                 autoComplete="current-password"
                 required
@@ -58,11 +61,11 @@ export default function LoginPage() {
                 key={form.key('password')}
                 {...form.getInputProps('password')}
               />
-              {error && <Text c="red" role="alert">{error}</Text>}
-              <Button type="submit" loading={form.submitting}>Войти</Button>
+              {error && <Text c="red" role="alert">{t(`errors.${error}`)}</Text>}
+              <Button type="submit" loading={form.submitting}>{t('auth.login')}</Button>
             </Stack>
           </form>
-          <Anchor component={Link} to="/signup">Регистрация</Anchor>
+          <Anchor component={Link} to="/signup">{t('auth.signup')}</Anchor>
         </Stack>
       </Paper>
     </Container>

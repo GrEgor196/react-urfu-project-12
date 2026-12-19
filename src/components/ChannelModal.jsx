@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
@@ -7,9 +8,8 @@ import useChatStore from '../stores/chatStore.js'
 import mutateChannel from '../api/channels.js'
 import cacheChannel from '../utils/channelCache.js'
 
-const titles = { add: 'Добавить канал', rename: 'Переименовать канал', remove: 'Удалить канал' }
-
 export default function ChannelModal({ channels, connected, onUnauthorized }) {
+  const { t } = useTranslation()
   const modal = useChatStore((state) => state.modal)
   const closeModal = useChatStore((state) => state.closeModal)
   const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId)
@@ -21,11 +21,11 @@ export default function ChannelModal({ channels, connected, onUnauthorized }) {
     initialValues: { name: channel?.name ?? '' },
     validate: {
       name: (value) => {
-        const lengthError = hasLength({ min: 3, max: 20 }, 'От 3 до 20 символов')(value)
+        const lengthError = hasLength({ min: 3, max: 20 }, t('validation.nameLength', { min: 3, max: 20 }))(value)
         if (lengthError) return lengthError
         return channels.some((item) => item.id !== modal.channelId
           && item.name.trim().toLowerCase() === value.trim().toLowerCase())
-          ? 'Канал с таким именем уже существует'
+          ? t('validation.uniqueChannel')
           : null
       },
     },
@@ -52,7 +52,7 @@ export default function ChannelModal({ channels, connected, onUnauthorized }) {
       if (error.status === 401) {
         onUnauthorized()
       } else {
-        setError(error.message)
+        setError(error.code ?? 'unknown')
         if (error.status === 404) queryClient.invalidateQueries({ queryKey: ['chat', token] })
       }
     }
@@ -62,22 +62,22 @@ export default function ChannelModal({ channels, connected, onUnauthorized }) {
     <Modal
       opened
       centered
-      title={titles[modal.type]}
+      title={t(`channels.modal.${modal.type}`)}
       onClose={() => { if (!mutation.isPending) closeModal() }}
       closeOnEscape={!mutation.isPending}
       closeOnClickOutside={!mutation.isPending}
       withCloseButton={!mutation.isPending}
-      closeButtonProps={{ 'aria-label': 'Закрыть' }}
+      closeButtonProps={{ 'aria-label': t('common.close') }}
     >
       <form onSubmit={modal.type === 'remove'
         ? (event) => { event.preventDefault(); submit() }
         : form.onSubmit(({ name }) => submit(name.trim()))}>
         <Stack>
           {modal.type === 'remove' ? (
-            <Text>Удалить канал «{channel?.name}» и все его сообщения?</Text>
+            <Text>{t('channels.confirmRemove', { name: channel?.name })}</Text>
           ) : (
             <TextInput
-              label="Имя канала"
+              label={t('channels.name')}
               name="name"
               required
               data-autofocus
@@ -90,11 +90,11 @@ export default function ChannelModal({ channels, connected, onUnauthorized }) {
               }}
             />
           )}
-          {error && <Text c="red" role="alert">{error}</Text>}
-          {!connected && <Text c="dimmed">Ожидаем восстановления соединения.</Text>}
+          {error && <Text c="red" role="alert">{t(`errors.${error}`)}</Text>}
+          {!connected && <Text c="dimmed">{t('connection.waiting')}</Text>}
           <Group justify="flex-end">
             <Button variant="default" onClick={closeModal} disabled={mutation.isPending}>
-              Отменить
+              {t('common.cancel')}
             </Button>
             <Button
               type="submit"
@@ -103,7 +103,7 @@ export default function ChannelModal({ channels, connected, onUnauthorized }) {
               disabled={!connected}
               data-autofocus={modal.type === 'remove' || undefined}
             >
-              {modal.type === 'remove' ? 'Удалить' : 'Сохранить'}
+              {t(modal.type === 'remove' ? 'channels.remove' : 'common.save')}
             </Button>
           </Group>
         </Stack>

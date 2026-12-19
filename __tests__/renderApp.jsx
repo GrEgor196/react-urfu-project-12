@@ -5,6 +5,7 @@ import { MantineProvider } from '@mantine/core'
 import { MemoryRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from '../src/App.jsx'
+import theme from '../src/theme.js'
 
 const clients = new Set()
 
@@ -21,7 +22,7 @@ export default function renderApp(path = '/', socket = Object.assign(new EventEm
   clients.add(queryClient)
   return {
     ...render(
-      <MantineProvider env="test">
+      <MantineProvider env="test" theme={theme}>
         <QueryClientProvider client={queryClient}>
           <MemoryRouter initialEntries={[path]}>
             <App socket={socket} />

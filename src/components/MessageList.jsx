@@ -15,6 +15,7 @@ export default function MessageList({ messages }) {
   return (
     <ScrollArea
       h={{ base: 260, sm: 400 }}
+      scrollbars="y"
       offsetScrollbars
       viewportRef={viewport}
       onScrollPositionChange={({ y }) => {

@@ -29,7 +29,7 @@ describe('Инициализация чата', () => {
     const { queryClient } = renderApp()
     expect(await screen.findByText('Привет из general')).toBeTruthy()
     expect(screen.queryByText('Привет из random')).toBeNull()
-    expect(screen.getByRole('button', { name: '# general' }).getAttribute('aria-pressed')).toBe('true')
+    expect((await screen.findByRole('button', { name: '# general' })).getAttribute('aria-pressed')).toBe('true')
     expect(useChatStore.getState().currentChannelId).toBe('1')
     for (const resource of ['channels', 'messages']) {
       expect(fetchMock).toHaveBeenCalledWith(`/api/v1/${resource}`, {

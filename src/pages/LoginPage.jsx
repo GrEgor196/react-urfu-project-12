@@ -1,8 +1,14 @@
-import { Anchor, Button, Container, Paper, PasswordInput, Stack, TextInput, Title } from '@mantine/core'
+import { Anchor, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { Link } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import login from '../api/login.js'
+import useAuthStore from '../stores/authStore.js'
 
 export default function LoginPage() {
+  const navigate = useNavigate()
+  const setAuth = useAuthStore((state) => state.setAuth)
+  const [error, setError] = useState(null)
   const form = useForm({
     mode: 'uncontrolled',
     initialValues: {
@@ -11,12 +17,24 @@ export default function LoginPage() {
     },
   })
 
+  const handleSubmit = async (values) => {
+    if (form.submitting) return
+    setError(null)
+    try {
+      const auth = await login(values)
+      setAuth(auth)
+      navigate('/', { replace: true })
+    } catch (error) {
+      setError(error.message)
+    }
+  }
+
   return (
     <Container component="main" size="xs" py="xl">
       <Paper withBorder p="xl" radius="md">
         <Stack>
           <Title order={1}>Войти</Title>
-          <form onSubmit={(event) => event.preventDefault()}>
+          <form onSubmit={form.onSubmit(handleSubmit)}>
             <Stack>
               <TextInput
                 label="Имя пользователя"
@@ -24,6 +42,7 @@ export default function LoginPage() {
                 autoComplete="username"
                 autoFocus
                 required
+                disabled={form.submitting}
                 key={form.key('username')}
                 {...form.getInputProps('username')}
               />
@@ -32,10 +51,12 @@ export default function LoginPage() {
                 name="password"
                 autoComplete="current-password"
                 required
+                disabled={form.submitting}
                 key={form.key('password')}
                 {...form.getInputProps('password')}
               />
-              <Button type="submit">Войти</Button>
+              {error && <Text c="red" role="alert">{error}</Text>}
+              <Button type="submit" loading={form.submitting}>Войти</Button>
             </Stack>
           </form>
           <Anchor component={Link} to="/">На главную</Anchor>

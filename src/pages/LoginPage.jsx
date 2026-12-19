@@ -19,12 +19,15 @@ export default function LoginPage() {
 
   const handleSubmit = async (values) => {
     if (form.submitting) return
+    const sessionVersion = useAuthStore.getState().sessionVersion
     setError(null)
     try {
       const auth = await login(values)
+      if (useAuthStore.getState().sessionVersion !== sessionVersion) return
       setAuth(auth)
       navigate('/', { replace: true })
     } catch (error) {
+      if (useAuthStore.getState().sessionVersion !== sessionVersion) return
       setError(error.message)
     }
   }
@@ -59,7 +62,7 @@ export default function LoginPage() {
               <Button type="submit" loading={form.submitting}>Войти</Button>
             </Stack>
           </form>
-          <Anchor component={Link} to="/">На главную</Anchor>
+          <Anchor component={Link} to="/signup">Регистрация</Anchor>
         </Stack>
       </Paper>
     </Container>

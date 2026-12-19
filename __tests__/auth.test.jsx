@@ -20,7 +20,7 @@ describe('Авторизация', () => {
   it('перенаправляет с главной на форму входа без токена', async () => {
     renderApp()
     expect(await screen.findByRole('heading', { name: 'Войти' })).toBeTruthy()
-    expect(screen.queryByRole('heading', { name: 'Hexlet Chat' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Чат' })).toBeNull()
   })
 
   it('входит, сохраняет сессию без пароля и блокирует повторную отправку', async () => {
@@ -43,7 +43,7 @@ describe('Авторизация', () => {
       body: JSON.stringify({ username: 'admin', password: 'admin' }),
     })
     await act(async () => resolveRequest(Response.json({ token: 'test-token', username: 'admin' })))
-    expect(await screen.findByRole('heading', { name: 'Hexlet Chat' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Чат' })).toBeTruthy()
     expect(JSON.parse(localStorage.getItem('hexlet-chat-auth')).state).toEqual({
       token: 'test-token', username: 'admin',
     })
@@ -63,7 +63,7 @@ describe('Авторизация', () => {
     await user.clear(screen.getByLabelText(/^Пароль/))
     await user.type(screen.getByLabelText(/^Пароль/), 'admin')
     await user.click(screen.getByRole('button', { name: 'Войти' }))
-    expect(await screen.findByRole('heading', { name: 'Hexlet Chat' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Чат' })).toBeTruthy()
     expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/login')).toHaveLength(2)
   })
 
@@ -74,7 +74,7 @@ describe('Авторизация', () => {
     await useAuthStore.persist.rehydrate()
     const user = userEvent.setup()
     renderApp()
-    expect(screen.getByRole('heading', { name: 'Hexlet Chat' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Чат' })).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Выйти' }))
     expect(await screen.findByRole('heading', { name: 'Войти' })).toBeTruthy()
     expect(JSON.parse(localStorage.getItem('hexlet-chat-auth')).state.token).toBeNull()

@@ -1,4 +1,5 @@
 import { afterEach } from 'vitest'
+import { EventEmitter } from 'node:events'
 import { cleanup, render } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { MemoryRouter } from 'react-router'
@@ -13,7 +14,7 @@ afterEach(() => {
   clients.clear()
 })
 
-export default function renderApp(path = '/') {
+export default function renderApp(path = '/', socket = Object.assign(new EventEmitter(), { connected: true })) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   })
@@ -23,11 +24,12 @@ export default function renderApp(path = '/') {
       <MantineProvider env="test">
         <QueryClientProvider client={queryClient}>
           <MemoryRouter initialEntries={[path]}>
-            <App />
+            <App socket={socket} />
           </MemoryRouter>
         </QueryClientProvider>
       </MantineProvider>,
     ),
     queryClient,
+    socket,
   }
 }

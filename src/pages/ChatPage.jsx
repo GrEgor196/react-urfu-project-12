@@ -6,6 +6,7 @@ import useChatData from '../hooks/useChatData.js'
 import useChatSocket from '../hooks/useChatSocket.js'
 import MessageList from '../components/MessageList.jsx'
 import MessageForm from '../components/MessageForm.jsx'
+import cleanText from '../utils/cleanText.js'
 
 const ChannelModal = lazy(() => import('../components/ChannelModal.jsx'))
 const ChannelList = lazy(() => import('../components/ChannelList.jsx'))
@@ -82,7 +83,7 @@ export default function ChatPage({ socket }) {
               </Grid.Col>
               <Grid.Col span={{ base: 12, sm: 9 }} miw={0}>
                 <Stack p="md" miw={0}>
-                  <Title order={2} size="h4" lineClamp={1} title={currentChannel?.name}>{currentChannel ? t('channels.label', { name: currentChannel.name }) : t('channels.select')}</Title>
+                  <Title order={2} size="h4" lineClamp={1} title={cleanText(currentChannel?.name)}>{currentChannel ? t('channels.label', { name: cleanText(currentChannel.name) }) : t('channels.select')}</Title>
                   <Text size="sm" c="dimmed">{t('messages.count', { count: channelMessages.length })}</Text>
                   <MessageList key={`messages-${channelId}`} messages={channelMessages} />
                   <MessageForm key={`form-${channelId}`} channelId={channelId} connected={connected} onUnauthorized={logout} />

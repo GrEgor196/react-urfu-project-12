@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ActionIcon, Button, Group, Menu, ScrollArea, Stack, Text, Title } from '@mantine/core'
 import useChatStore from '../stores/chatStore.js'
+import cleanText from '../utils/cleanText.js'
 
 export default function ChannelList({ channels, currentChannelId, onSelect, connected }) {
   const { t } = useTranslation()
@@ -25,14 +26,14 @@ export default function ChannelList({ channels, currentChannelId, onSelect, conn
                 variant={channel.id === currentChannelId ? 'filled' : 'subtle'}
                 aria-pressed={channel.id === currentChannelId}
                 onClick={() => onSelect(channel.id)}
-                title={t('channels.label', { name: channel.name })}
+                title={t('channels.label', { name: cleanText(channel.name) })}
               >
-                <Text span truncate inherit>{t('channels.label', { name: channel.name })}</Text>
+                <Text span truncate inherit>{t('channels.label', { name: cleanText(channel.name) })}</Text>
               </Button>
               {channel.removable && (
                 <Menu withinPortal position="bottom-end" returnFocus={!modalOpen}>
                   <Menu.Target>
-                    <ActionIcon variant="subtle" aria-label={t('channels.manage', { name: channel.name })} disabled={!connected}>
+                    <ActionIcon variant="subtle" aria-label={t('channels.manage', { name: cleanText(channel.name) })} disabled={!connected}>
                       ⋮
                     </ActionIcon>
                   </Menu.Target>

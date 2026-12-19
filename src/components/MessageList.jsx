@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ScrollArea, Stack, Text } from '@mantine/core'
 import { useEffect, useRef } from 'react'
+import cleanText from '../utils/cleanText.js'
 
 export default function MessageList({ messages }) {
   const { t } = useTranslation()
@@ -32,7 +33,7 @@ export default function MessageList({ messages }) {
         {messages.map((message) => (
           <Text key={message.id}>
             <Text span fw={700}>{t('messages.author', { username: message.username })}</Text>
-            {message.body}
+            {cleanText(message.body)}
           </Text>
         ))}
       </Stack>

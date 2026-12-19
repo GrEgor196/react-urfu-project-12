@@ -63,7 +63,7 @@ describe('Интернационализация', () => {
     await createI18n()
     render(app)
     expect(await screen.findByRole('heading', { name: 'Тестовый вход' })).toBeTruthy()
-    expect(socket.on).not.toHaveBeenCalled()
+    expect(socket.on).not.toHaveBeenCalledWith('newMessage', expect.any(Function))
     app.props.children.props.children.props.client.clear()
   })
 

@@ -7,9 +7,11 @@ import useAuthStore from '../stores/authStore.js'
 import useChatStore from '../stores/chatStore.js'
 import mutateChannel from '../api/channels.js'
 import cacheChannel from '../utils/channelCache.js'
+import useToast from '../hooks/useToast.js'
 
 export default function ChannelModal({ channels, connected, onUnauthorized }) {
   const { t } = useTranslation()
+  const toast = useToast()
   const modal = useChatStore((state) => state.modal)
   const closeModal = useChatStore((state) => state.closeModal)
   const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId)
@@ -45,6 +47,7 @@ export default function ChannelModal({ channels, connected, onUnauthorized }) {
       const result = await mutation.mutateAsync(name)
       if (useAuthStore.getState().token !== token) return
       if (modal.type === 'add') setCurrentChannelId(result.id)
+      toast.channelSuccess(modal.type)
       closeModal()
       queryClient.invalidateQueries({ queryKey: ['chat', token] })
     } catch (error) {

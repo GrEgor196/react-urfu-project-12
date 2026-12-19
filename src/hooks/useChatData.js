@@ -1,12 +1,15 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import getChatData from '../api/chat.js'
 import useAuthStore from '../stores/authStore.js'
 import useLogout from './useLogout.js'
+import useToast from './useToast.js'
 
 export default function useChatData() {
   const token = useAuthStore((state) => state.token)
   const logout = useLogout()
+  const toast = useToast()
+  const errorNotified = useRef(false)
   const channels = useQuery({
     queryKey: ['chat', token, 'channels'],
     queryFn: ({ signal }) => getChatData('channels', token, signal),
@@ -26,6 +29,18 @@ export default function useChatData() {
       logout()
     }
   }, [channels.error, messages.error, logout, token])
+
+  useEffect(() => {
+    if (useAuthStore.getState().token !== token || !token) return
+    if (channels.error?.status === 401 || messages.error?.status === 401) return
+    if ((channels.isError || messages.isError) && !errorNotified.current) {
+      errorNotified.current = true
+      toast.loadError()
+    } else if (channels.isSuccess && messages.isSuccess) {
+      errorNotified.current = false
+      toast.hideLoadError()
+    }
+  }, [channels.isError, messages.isError, channels.isSuccess, messages.isSuccess, channels.error, messages.error, token, toast])
 
   return { channels, messages, logout }
 }

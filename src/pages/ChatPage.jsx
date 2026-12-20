@@ -83,7 +83,7 @@ export default function ChatPage({ socket }) {
               </Grid.Col>
               <Grid.Col span={{ base: 12, sm: 9 }} miw={0}>
                 <Stack p="md" miw={0}>
-                  <Title order={2} size="h4" lineClamp={1} title={cleanText(currentChannel?.name)}>{currentChannel ? t('channels.label', { name: cleanText(currentChannel.name) }) : t('channels.select')}</Title>
+                  <Title order={2} size="h4" lineClamp={1} title={cleanText(currentChannel?.name)}>{currentChannel ? cleanText(currentChannel.name) : t('channels.select')}</Title>
                   <Text size="sm" c="dimmed">{t('messages.count', { count: channelMessages.length })}</Text>
                   <MessageList key={`messages-${channelId}`} messages={channelMessages} />
                   <MessageForm key={`form-${channelId}`} channelId={channelId} connected={connected} onUnauthorized={logout} />

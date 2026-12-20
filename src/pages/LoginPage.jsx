@@ -57,6 +57,7 @@ export default function LoginPage() {
                 autoComplete="username"
                 autoFocus
                 required
+                withAsterisk={false}
                 disabled={form.submitting}
                 key={form.key('username')}
                 {...form.getInputProps('username')}
@@ -67,6 +68,7 @@ export default function LoginPage() {
                 name="password"
                 autoComplete="current-password"
                 required
+                withAsterisk={false}
                 disabled={form.submitting}
                 key={form.key('password')}
                 {...form.getInputProps('password')}

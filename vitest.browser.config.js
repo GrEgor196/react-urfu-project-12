@@ -4,8 +4,9 @@ import viteConfig from './vite.config.js'
 
 export default mergeConfig(viteConfig, defineConfig({
   test: {
-    include: ['__tests__/initialization.test.jsx'],
+    include: ['__tests__/initialization.test.jsx', '__tests__/*.browser.test.jsx'],
     restoreMocks: true,
+    attachmentsDir: './tmp/artifacts/attachments',
     testTimeout: 15000,
     browser: {
       enabled: true,

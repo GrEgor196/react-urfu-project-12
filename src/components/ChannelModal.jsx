@@ -98,6 +98,7 @@ export default function ChannelModal({ channels, connected, onUnauthorized }) {
               label={t('channels.name')}
               name="name"
               required
+              withAsterisk={false}
               data-autofocus
               autoFocus
               readOnly={mutation.isPending}

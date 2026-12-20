@@ -72,6 +72,7 @@ export default function SignupPage() {
                 autoComplete="username"
                 autoFocus
                 required
+                withAsterisk={false}
                 readOnly={form.submitting}
                 key={form.key('username')}
                 {...form.getInputProps('username')}
@@ -82,6 +83,7 @@ export default function SignupPage() {
                 name="password"
                 autoComplete="new-password"
                 required
+                withAsterisk={false}
                 readOnly={form.submitting}
                 key={form.key('password')}
                 {...form.getInputProps('password')}
@@ -92,6 +94,7 @@ export default function SignupPage() {
                 name="confirmPassword"
                 autoComplete="new-password"
                 required
+                withAsterisk={false}
                 readOnly={form.submitting}
                 key={form.key('confirmPassword')}
                 {...form.getInputProps('confirmPassword')}

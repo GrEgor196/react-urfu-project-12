@@ -117,7 +117,7 @@ describe('Фильтрация текста', () => {
     const channel = screen.getByRole('button', { name: '# ****' })
     expect(channel.title).toBe('# ****')
     await user.click(channel)
-    const title = screen.getByRole('heading', { name: '# ****' })
+    const title = screen.getByRole('heading', { name: '****' })
     expect(title.title).toBe('****')
     await user.click(screen.getByRole('button', { name: 'Управление каналом' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Переименовать' }))

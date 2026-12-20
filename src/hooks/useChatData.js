@@ -4,8 +4,10 @@ import getChatData from '../api/chat.js'
 import useAuthStore from '../stores/authStore.js'
 import useLogout from './useLogout.js'
 import useToast from './useToast.js'
+import useAppStores from '../stores/StoresContext.js'
 
 export default function useChatData() {
+  const { authStore } = useAppStores()
   const token = useAuthStore((state) => state.token)
   const logout = useLogout()
   const toast = useToast()
@@ -24,14 +26,14 @@ export default function useChatData() {
   })
 
   useEffect(() => {
-    if (useAuthStore.getState().token === token
+    if (authStore.getState().token === token
       && (channels.error?.status === 401 || messages.error?.status === 401)) {
       logout()
     }
-  }, [channels.error, messages.error, logout, token])
+  }, [channels.error, messages.error, logout, token, authStore])
 
   useEffect(() => {
-    if (useAuthStore.getState().token !== token || !token) return
+    if (authStore.getState().token !== token || !token) return
     if (channels.error?.status === 401 || messages.error?.status === 401) return
     if ((channels.isError || messages.isError) && !errorNotified.current) {
       errorNotified.current = true
@@ -40,7 +42,7 @@ export default function useChatData() {
       errorNotified.current = false
       toast.hideLoadError()
     }
-  }, [channels.isError, messages.isError, channels.isSuccess, messages.isSuccess, channels.error, messages.error, token, toast])
+  }, [channels.isError, messages.isError, channels.isSuccess, messages.isSuccess, channels.error, messages.error, token, toast, authStore])
 
   return { channels, messages, logout }
 }

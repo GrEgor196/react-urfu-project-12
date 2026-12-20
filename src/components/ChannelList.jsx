@@ -11,8 +11,8 @@ export default function ChannelList({ channels, currentChannelId, onSelect, conn
     <Stack p="md">
       <Group justify="space-between" wrap="nowrap">
         <Title order={2} size="h4">{t('channels.title')}</Title>
-        <ActionIcon aria-label={t('channels.add')} variant="subtle" disabled={!connected} onClick={() => openModal('add')}>
-          +
+        <ActionIcon aria-label={t('channels.add')} title={t('channels.modal.add')} variant="subtle" disabled={!connected} onClick={() => openModal('add')}>
+          {t('channels.add')}
         </ActionIcon>
       </Group>
       <ScrollArea h={{ base: 120, sm: 480 }} scrollbars="y" offsetScrollbars>
@@ -33,7 +33,7 @@ export default function ChannelList({ channels, currentChannelId, onSelect, conn
               {channel.removable && (
                 <Menu withinPortal position="bottom-end" returnFocus={!modalOpen}>
                   <Menu.Target>
-                    <ActionIcon variant="subtle" aria-label={t('channels.manage', { name: cleanText(channel.name) })} disabled={!connected}>
+                    <ActionIcon variant="subtle" aria-label={t('channels.manage')} title={t('channels.label', { name: cleanText(channel.name) })} disabled={!connected}>
                       ⋮
                     </ActionIcon>
                   </Menu.Target>

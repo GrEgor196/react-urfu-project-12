@@ -1,4 +1,4 @@
-.PHONY: install develop build start lint test
+.PHONY: install develop build start lint test test-browser
 
 install:
 	npm ci
@@ -17,3 +17,6 @@ lint:
 
 test:
 	npm test
+
+test-browser:
+	npm run test:browser

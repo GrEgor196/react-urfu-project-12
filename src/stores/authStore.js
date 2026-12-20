@@ -1,7 +1,9 @@
-import { create } from 'zustand'
+import { useStore } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 import { persist } from 'zustand/middleware'
+import useAppStores from './StoresContext.js'
 
-const useAuthStore = create(
+export const createAuthStore = () => createStore(
   persist(
     (set) => ({
       token: null,
@@ -17,4 +19,6 @@ const useAuthStore = create(
   ),
 )
 
-export default useAuthStore
+export default function useAuthStore(selector) {
+  return useStore(useAppStores().authStore, selector)
+}

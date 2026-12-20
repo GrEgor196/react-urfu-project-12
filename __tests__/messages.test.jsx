@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import renderApp from './renderApp.jsx'
-import useAuthStore from '../src/stores/authStore.js'
-import useChatStore from '../src/stores/chatStore.js'
+import renderApp, { authStore, chatStore } from './renderApp.jsx'
 import sendMessage from '../src/api/sendMessage.js'
 
 const channels = [{ id: '1', name: 'general' }, { id: '2', name: 'random' }]
@@ -30,8 +28,8 @@ async function openChat() {
 }
 
 beforeEach(() => {
-  useAuthStore.getState().setAuth({ token: 'test-token', username: 'admin' })
-  useChatStore.getState().reset()
+  authStore.getState().setAuth({ token: 'test-token', username: 'admin' })
+  chatStore.getState().reset()
 })
 
 describe('Отправка и получение сообщений', () => {
@@ -186,7 +184,7 @@ describe('Отправка и получение сообщений', () => {
     const { user, input, queryClient } = await openChat()
     await user.type(input, 'Запрос с истёкшим токеном{Enter}')
     expect(await screen.findByRole('heading', { name: 'Войти' })).toBeTruthy()
-    expect(useAuthStore.getState().token).toBeNull()
+    expect(authStore.getState().token).toBeNull()
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
   })
 
@@ -212,7 +210,7 @@ describe('Отправка и получение сообщений', () => {
     await user.click(screen.getByRole('button', { name: 'Выйти' }))
     await act(async () => finish())
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
-    expect(screen.getByRole('heading', { name: 'Войти' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Войти' })).toBeTruthy()
   })
 
   it('прерывает зависший POST через 15 секунд', async () => {

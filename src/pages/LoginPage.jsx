@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import login from '../api/login.js'
 import useAuthStore from '../stores/authStore.js'
+import { reportUnexpectedError } from '../monitoring.js'
 
 export default function LoginPage() {
   const { t } = useTranslation()
@@ -29,6 +30,7 @@ export default function LoginPage() {
       setAuth(auth)
       navigate('/', { replace: true })
     } catch (error) {
+      reportUnexpectedError(error, { area: 'login' })
       if (useAuthStore.getState().sessionVersion !== sessionVersion) return
       setError(error.code ?? 'unknown')
     }

@@ -18,6 +18,7 @@
 - TanStack Query
 - i18next, react-i18next
 - leo-profanity, русский словарь russian-bad-words
+- Sentry SDK для React
 - Socket.IO
 - Сервер `@hexlet/chat-server`
 
@@ -72,12 +73,15 @@ index.html
 package.json
 vite.config.js
 Makefile
+.env.example
 src/
 ├── index.jsx
 ├── init.jsx
 ├── App.jsx
 ├── theme.js
 ├── i18n.js
+├── monitoring.js
+├── queryClient.js
 ├── locales/
 │   └── ru.js
 ├── api/
@@ -89,6 +93,8 @@ src/
 │   └── sendMessage.js
 ├── components/
 │   ├── ProtectedRoute.jsx
+│   ├── ErrorBoundary.jsx
+│   ├── ErrorFallback.jsx
 │   ├── Header.jsx
 │   ├── AppNotifications.jsx
 │   ├── ChannelList.jsx
@@ -245,6 +251,9 @@ TanStack Query. Zustand хранит текущий канал; по умолч�
 Тесты в `__tests__/profanity.test.jsx` проверяют оба словаря, пунктуацию,
 очистку исходящих запросов и данных других клиентов, конфликты имён после
 фильтрации и сохранение исходного черновика при ошибке.
+Тесты в `__tests__/monitoring.test.js` и `__tests__/errorBoundary.test.jsx`
+проверяют настройку SDK, обработку исключений, очистку данных отчёта и экран
+восстановления. Они используют подменный SDK и не отправляют события во внешний сервис.
 
 Для ручной проверки откройте чат в двух браузерах или в обычном и приватном окне.
 Можно войти как `admin` в обоих окнах. Для проверки разных имён во втором браузере
@@ -284,6 +293,89 @@ TanStack Query. Zustand хранит текущий канал; по умолч�
 Документация: [Web Services](https://render.com/docs/web-services),
 [Free](https://render.com/docs/free). Бесплатный сервис засыпает после 15 минут
 бездействия, поэтому первое открытие после простоя может занять около минуты.
+
+## Мониторинг ошибок
+
+`@sentry/react` включается только в production-сборке при непустом
+`VITE_SENTRY_DSN`. Без DSN приложение работает с отключённым коллектором.
+Инициализация SDK выполняется в `src/index.jsx` до загрузки приложения и открытия
+сокета. Ошибка загрузки SDK не препятствует запуску чата.
+
+Отправляются необработанные исключения JavaScript, ошибки запуска и рендера React,
+неожиданные ошибки запросов и мутаций, в том числе ответы `5xx`. Для React есть
+локализованный экран восстановления. Ожидаемые ответы `4xx`, отменённые запросы
+и обычные сетевые сбои не создают отчёты. Ошибки Query и Mutation собираются
+централизованно, без передачи ключей кеша, переменных мутаций и данных форм.
+
+В отчёт не добавляется состояние авторизации или чата. Перед отправкой удаляются
+поля `user`, `extra`, breadcrumbs, тело, заголовки и cookies запроса, query-параметры
+и fragment URL. Автоматические breadcrumbs и логи отключены, трассировка не собирается.
+
+### Настройка Sentry или Bugsink
+
+Для этого приложения создан проект [hexlet-chat-frontend](https://egor-jp.sentry.io/settings/projects/hexlet-chat-frontend/)
+в организации `egor-jp`. Его DSN сохранён локально в исключённом из Git `.env.local`;
+для Render скопируйте только значение `VITE_SENTRY_DSN` и задайте окружение `production`.
+
+1. Создайте проект **React** в [Sentry](https://sentry.io/). DSN доступен в примере
+   подключения при создании проекта или в **Settings → Projects → ваш проект →
+   Client Keys (DSN)**. [Документация DSN](https://docs.sentry.io/concepts/key-terms/dsn-explainer/).
+2. Если Sentry недоступен, создайте проект в [Bugsink](https://www.bugsink.com/)
+   и возьмите его DSN: используется тот же SDK.
+3. На Render в **Environment** добавьте переменные:
+
+| Переменная | Значение |
+| --- | --- |
+| `VITE_SENTRY_DSN` | DSN вашего проекта |
+| `VITE_SENTRY_ENVIRONMENT` | `production` |
+| `VITE_SENTRY_RELEASE` | Необязательно: версия или хеш коммита |
+
+4. Отправьте изменения в GitHub через PR из `error-monitoring` в `main` и
+   выполните **Manual Deploy → Deploy latest commit** после слияния.
+   Переменные должны быть заданы до `npm ci && make build`: Vite подставляет
+   `VITE_*` при сборке, поэтому обычного перезапуска сервера недостаточно.
+
+DSN предназначен для клиентского SDK и виден в бандле. Приватный токен управления
+Sentry не нужен для этой настройки и не должен передаваться через `VITE_*`.
+Для локальной проверки можно скопировать `.env.example` в `.env.local`, указать DSN,
+выполнить `make build` и `make start`. Файлы `.env*`, кроме шаблона, исключены из Git.
+
+### Проверка доставки
+
+Локальная production-сборка проверена: Sentry получил одно событие
+[`HEXLET-CHAT-FRONTEND-1`](https://egor-jp.sentry.io/issues/169471609/)
+с сообщением `Sentry test error 20261219-1701` в окружении `local-verification`.
+Временный обработчик удалён. После деплоя проверку нужно повторить на Render
+с окружением `production`.
+
+Для проверки временно добавьте в `start()` файла `src/index.jsx` после
+`await initializeMonitoring()` следующий обработчик:
+
+```js
+if (window.location.pathname === '/sentry-test-error') {
+  setTimeout(() => {
+    throw new Error('Hexlet Chat monitoring test')
+  }, 1500)
+}
+```
+
+Соберите и запустите приложение, откройте `/sentry-test-error` и найдите
+`Hexlet Chat monitoring test` в **Issues** проекта Sentry/Bugsink. Ошибка
+должна возникнуть в настоящем приложении после инициализации SDK.
+После проверки удалите временный обработчик и пересоберите приложение.
+Не оставляйте тестовый обработчик в итоговом деплое.
+
+### Читаемые стеки в production
+
+Без source maps стек production-сборки указывает на минифицированный JavaScript.
+Для читаемых исходных строк понадобится настроить загрузку карт через
+[Sentry Vite plugin](https://docs.sentry.io/platforms/javascript/guides/react/sourcemaps/uploading/vite/).
+Токен загрузки `SENTRY_AUTH_TOKEN` хранится только в окружении сборки, без префикса
+`VITE_`, и не коммитится. В текущей конфигурации автоматическая загрузка карт
+не включена; DSN достаточно для доставки ошибок, но не для восстановления исходных строк.
+
+Успешная сборка и локальные тесты не подтверждают внешнюю доставку: этот шаг
+завершён только после появления тестового события в проекте коллектора.
 
 ---
 

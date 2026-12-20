@@ -1,4 +1,5 @@
 import ApiError from './ApiError.js'
+import apiRoutes from './routes.js'
 import cleanText from '../utils/cleanText.js'
 
 export default async function sendMessage(message, token) {
@@ -6,7 +7,7 @@ export default async function sendMessage(message, token) {
   const timeout = setTimeout(() => controller.abort(), 15000)
 
   try {
-    const response = await fetch('/api/v1/messages', {
+    const response = await fetch(apiRoutes.messages(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

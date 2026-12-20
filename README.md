@@ -1,6 +1,9 @@
 # Чат (Slack)
 
 [![hexlet-check](https://github.com/GrEgor196/react-urfu-project-12/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/GrEgor196/react-urfu-project-12/actions)
+[![lint](https://github.com/GrEgor196/react-urfu-project-12/actions/workflows/lint.yml/badge.svg)](https://github.com/GrEgor196/react-urfu-project-12/actions/workflows/lint.yml)
+
+[Открыть Hexlet Chat](https://react-urfu-project-12-r805.onrender.com)
 
 Напишите real-time приложение на React, используя AJAX, REST, websockets, React (с хуками) + Zustand + TanStack Query + @mantine/form
 
@@ -98,6 +101,13 @@ npm run test:browser -- --sequence.shuffle --sequence.seed=731
 и открытия всех шагов проекта в Хекслете. Файл `.github/workflows/hexlet-check.yml`
 сохраняется без изменений. Локальные тесты не заменяют результат этой проверки.
 
+Workflow `lint` запускает установку зависимостей и `make lint` при push и создании
+или обновлении Pull Request. Версия Node берётся из `.node-version`.
+Локальный линтер — `oxlint`. Конфигурацию линтера Хекслета можно скачать из
+Artifacts запуска `hexlet-check` и сверить с результатом проверки на странице
+проекта в Хекслете. Зелёный бейдж `hexlet-check` до отправки на ревью сам по себе
+не подтверждает прохождение тестов.
+
 ## Структура
 
 ```text
@@ -118,6 +128,7 @@ src/
 │   └── ru.js
 ├── api/
 │   ├── ApiError.js
+│   ├── routes.js
 │   ├── login.js
 │   ├── signup.js
 │   ├── chat.js
@@ -174,6 +185,8 @@ src/
 
 API возвращает `ApiError` с кодом и HTTP-статусом. Интерфейс выбирает перевод
 по коду ошибки; обработка ошибок не зависит от текста сообщения.
+URL запросов строятся функциями `src/api/routes.js`: `login`, `signup`, `channels`,
+`channel(id)` и `messages`. Идентификатор канала кодируется через `encodeURIComponent`.
 
 Всплывающие уведомления реализованы через `@mantine/notifications`.
 Единственный контейнер `AppNotifications` находится внутри MantineProvider;
@@ -302,16 +315,17 @@ TanStack Query. Zustand хранит текущий канал; по умолч�
 
 ## Деплой на Render
 
-1. Отправьте ветку `setup-project` в GitHub и создайте Pull Request в `main`.
+1. Отправьте рабочую ветку в GitHub, создайте Pull Request в `main` и слейте его
+   после успешных проверок.
 2. Зарегистрируйтесь или войдите на https://dashboard.render.com/ и подключите GitHub.
 3. Выберите **New → Web Service** и репозиторий `GrEgor196/react-urfu-project-12`.
 4. Укажите настройки:
 
 | Поле | Значение |
 | --- | --- |
-| Name | `hexlet-chat-gregor` или другое доступное имя |
+| Name | `react-urfu-project-12-r805` или другое доступное имя |
 | Language / Runtime | `Node` |
-| Branch | `setup-project` для первого деплоя; после слияния PR переключите на `main` |
+| Branch | `main` |
 | Root Directory | Оставьте пустым |
 | Build Command | `npm ci && make build` |
 | Start Command | `make start` |
@@ -321,12 +335,11 @@ TanStack Query. Zustand хранит текущий канал; по умолч�
 5. Нажмите **Deploy Web Service** и дождитесь успешной сборки и запуска.
    Версия Node берётся из `.node-version`. Переменную `PORT` предоставляет Render.
 6. Откройте выданный HTTPS-адрес: должна появиться страница **Hexlet Chat**.
-7. Добавьте фактическую ссылку на приложение в начало этого README.
+7. Если адрес сервиса изменился, обновите ссылку на приложение в начале README.
 
-Если PR уже слит, сразу выбирайте ветку `main`. После первого деплоя проверьте,
-что для дальнейших автоматических деплоев выбрана `main`.
-
-Ссылка на приложение будет добавлена после деплоя; приложение пока не опубликовано.
+Для существующего сервиса после слияния изменений откройте
+**Manual Deploy → Deploy latest commit**. При изменении переменных окружения
+выберите **Save, rebuild, and deploy**: переменные `VITE_*` подставляются при сборке.
 
 Документация: [Web Services](https://render.com/docs/web-services),
 [Free](https://render.com/docs/free). Бесплатный сервис засыпает после 15 минут

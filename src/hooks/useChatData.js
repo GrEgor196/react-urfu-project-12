@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import getChatData from '../api/chat.js'
+import apiRoutes from '../api/routes.js'
 import useAuthStore from '../stores/authStore.js'
 import useLogout from './useLogout.js'
 import useToast from './useToast.js'
@@ -14,13 +15,13 @@ export default function useChatData() {
   const errorNotified = useRef(false)
   const channels = useQuery({
     queryKey: ['chat', token, 'channels'],
-    queryFn: ({ signal }) => getChatData('channels', token, signal),
+    queryFn: ({ signal }) => getChatData(apiRoutes.channels, token, signal),
     enabled: Boolean(token),
     retry: false,
   })
   const messages = useQuery({
     queryKey: ['chat', token, 'messages'],
-    queryFn: ({ signal }) => getChatData('messages', token, signal),
+    queryFn: ({ signal }) => getChatData(apiRoutes.messages, token, signal),
     enabled: Boolean(token),
     retry: false,
   })

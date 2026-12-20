@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router'
 import signup from '../api/signup.js'
 import useAuthStore from '../stores/authStore.js'
 import useLogout from '../hooks/useLogout.js'
+import { reportUnexpectedError } from '../monitoring.js'
 
 export default function SignupPage() {
   const { t } = useTranslation()
@@ -43,6 +44,7 @@ export default function SignupPage() {
       setAuth(auth)
       navigate('/', { replace: true })
     } catch (error) {
+      reportUnexpectedError(error, { area: 'signup' })
       if (!active.current || useAuthStore.getState().sessionVersion !== sessionVersion) return
       if (error.status === 409) {
         form.setFieldError('username', t(`errors.${error.code ?? 'unknown'}`))

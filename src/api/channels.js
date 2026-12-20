@@ -1,4 +1,5 @@
 import ApiError from './ApiError.js'
+import apiRoutes from './routes.js'
 import cleanText from '../utils/cleanText.js'
 
 export default async function mutateChannel({ type, id, name }, token) {
@@ -7,7 +8,7 @@ export default async function mutateChannel({ type, id, name }, token) {
   const timeout = setTimeout(() => controller.abort(), 15000)
 
   try {
-    const response = await fetch(`/api/v1/channels${type === 'add' ? '' : `/${encodeURIComponent(id)}`}`, {
+    const response = await fetch(type === 'add' ? apiRoutes.channels() : apiRoutes.channel(id), {
       method: methods[type],
       headers: {
         Authorization: `Bearer ${token}`,

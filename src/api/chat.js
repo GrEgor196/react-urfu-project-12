@@ -1,7 +1,7 @@
 import ApiError from './ApiError.js'
 
-export default async function getChatData(resource, token, signal) {
-  const response = await fetch(`/api/v1/${resource}`, {
+export default async function getChatData(route, token, signal) {
+  const response = await fetch(route(), {
     headers: { Authorization: `Bearer ${token}` },
     signal,
   })

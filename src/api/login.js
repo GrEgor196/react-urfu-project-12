@@ -1,9 +1,10 @@
 import ApiError from './ApiError.js'
+import apiRoutes from './routes.js'
 
 export default async function login(credentials) {
   let response
   try {
-    response = await fetch('/api/v1/login', {
+    response = await fetch(apiRoutes.login(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credentials),

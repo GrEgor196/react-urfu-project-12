@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import renderApp from './renderApp.jsx'
-import useAuthStore from '../src/stores/authStore.js'
-import useChatStore from '../src/stores/chatStore.js'
+import renderApp, { authStore, chatStore } from './renderApp.jsx'
 
 const channels = [
   { id: '2', name: 'random' },
@@ -19,8 +17,8 @@ const mockChat = () => vi.spyOn(globalThis, 'fetch').mockImplementation((url) =>
   Promise.resolve(Response.json(url.endsWith('/channels') ? channels : messages)))
 
 beforeEach(() => {
-  useAuthStore.getState().setAuth({ token: 'test-token', username: 'admin' })
-  useChatStore.getState().reset()
+  authStore.getState().setAuth({ token: 'test-token', username: 'admin' })
+  chatStore.getState().reset()
 })
 
 describe('Инициализация чата', () => {
@@ -30,7 +28,7 @@ describe('Инициализация чата', () => {
     expect(await screen.findByText('Привет из general')).toBeTruthy()
     expect(screen.queryByText('Привет из random')).toBeNull()
     expect((await screen.findByRole('button', { name: '# general' })).getAttribute('aria-pressed')).toBe('true')
-    expect(useChatStore.getState().currentChannelId).toBe('1')
+    expect(chatStore.getState().currentChannelId).toBe('1')
     for (const resource of ['channels', 'messages']) {
       expect(fetchMock).toHaveBeenCalledWith(`/api/v1/${resource}`, {
         headers: { Authorization: 'Bearer test-token' },
@@ -46,10 +44,10 @@ describe('Инициализация чата', () => {
     const fetchMock = mockChat()
     renderApp()
     await screen.findByText('Привет из general')
-    await user.click(screen.getByRole('button', { name: '# random' }))
+    await user.click(await screen.findByRole('button', { name: '# random' }))
     expect(screen.getByText('Привет из random')).toBeTruthy()
     expect(screen.queryByText('Привет из general')).toBeNull()
-    expect(useChatStore.getState().currentChannelId).toBe('2')
+    expect(chatStore.getState().currentChannelId).toBe('2')
     expect(fetchMock).toHaveBeenCalledTimes(2)
     await user.click(screen.getByRole('button', { name: '# empty' }))
     expect(screen.getByText('В этом канале пока нет сообщений')).toBeTruthy()
@@ -93,8 +91,8 @@ describe('Инициализация чата', () => {
     ))
     const { queryClient } = renderApp()
     expect(await screen.findByRole('heading', { name: 'Войти' })).toBeTruthy()
-    expect(useAuthStore.getState().token).toBeNull()
-    expect(useChatStore.getState().currentChannelId).toBeNull()
+    expect(authStore.getState().token).toBeNull()
+    expect(chatStore.getState().currentChannelId).toBeNull()
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
   })
 
@@ -106,7 +104,7 @@ describe('Инициализация чата', () => {
     await user.click(screen.getByRole('button', { name: 'Выйти' }))
     expect(await screen.findByRole('heading', { name: 'Войти' })).toBeTruthy()
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
-    expect(useChatStore.getState().currentChannelId).toBeNull()
+    expect(chatStore.getState().currentChannelId).toBeNull()
   })
 
   it('показывает пустой чат без каналов и блокирует форму', async () => {
@@ -123,7 +121,7 @@ describe('Инициализация чата', () => {
     ))
     renderApp()
     expect(await screen.findByText('Привет из random')).toBeTruthy()
-    expect(useChatStore.getState().currentChannelId).toBe('2')
+    expect(chatStore.getState().currentChannelId).toBe('2')
   })
 
   it('не отправляет пустые сообщения', async () => {
@@ -141,7 +139,7 @@ describe('Инициализация чата', () => {
   })
 
   it('не запрашивает данные чата без токена', async () => {
-    useAuthStore.getState().clearAuth()
+    authStore.getState().clearAuth()
     const fetchMock = mockChat()
     renderApp()
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Войти' })).toBeTruthy())

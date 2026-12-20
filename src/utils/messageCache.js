@@ -1,9 +1,7 @@
-import useAuthStore from '../stores/authStore.js'
-
-export default async function cacheMessage(queryClient, token, message) {
+export default async function cacheMessage(queryClient, token, message, { authStore }) {
   const queryKey = ['chat', token, 'messages']
   await queryClient.cancelQueries({ queryKey })
-  if (useAuthStore.getState().token !== token) return
+  if (authStore.getState().token !== token) return
 
   queryClient.setQueryData(queryKey, (messages) => {
     if (!messages) return undefined

@@ -1,14 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import renderApp from './renderApp.jsx'
-import useAuthStore from '../src/stores/authStore.js'
-import useChatStore from '../src/stores/chatStore.js'
+import renderApp, { authStore, chatStore } from './renderApp.jsx'
 import signup from '../src/api/signup.js'
 
 beforeEach(() => {
-  useAuthStore.getState().clearAuth()
-  useChatStore.getState().reset()
+  authStore.getState().clearAuth()
+  chatStore.getState().reset()
   localStorage.clear()
   vi.spyOn(globalThis, 'fetch').mockImplementation((url) => Promise.resolve(
     url === '/api/v1/signup'
@@ -68,7 +66,7 @@ describe('Регистрация', () => {
     await user.click(screen.getByRole('button', { name: 'Зарегистрироваться' }))
     expect(await screen.findByText(message)).toBeTruthy()
     expect(globalThis.fetch).not.toHaveBeenCalled()
-    expect(useAuthStore.getState().token).toBeNull()
+    expect(authStore.getState().token).toBeNull()
   })
 
   it.each(['abc', 'a'.repeat(20)])('принимает граничную длину имени и пароль из 6 символов: %s', async (username) => {
@@ -87,7 +85,7 @@ describe('Регистрация', () => {
     const username = screen.getByLabelText(/Имя пользователя/)
     expect(document.activeElement).toBe(username)
     expect(screen.getByLabelText(/^Пароль/).value).toBe('123456')
-    expect(useAuthStore.getState().token).toBeNull()
+    expect(authStore.getState().token).toBeNull()
     await user.clear(username)
     await user.type(username, 'another')
     await user.click(screen.getByRole('button', { name: 'Зарегистрироваться' }))
@@ -123,7 +121,7 @@ describe('Регистрация', () => {
     expect(screen.getByLabelText(/Имя пользователя/).value).toBe('newuser')
     expect(screen.getByLabelText(/^Пароль/).value).toBe('123456')
     expect(screen.getByRole('button', { name: 'Зарегистрироваться' }).disabled).toBe(false)
-    expect(useAuthStore.getState().token).toBeNull()
+    expect(authStore.getState().token).toBeNull()
   })
 
   it('не авторизует поздним ответом после ухода со страницы регистрации', async () => {
@@ -137,7 +135,7 @@ describe('Регистрация', () => {
     await user.click(screen.getByRole('link', { name: 'Hexlet Chat' }))
     await screen.findByRole('heading', { name: 'Войти' })
     await act(async () => finish())
-    expect(useAuthStore.getState().token).toBeNull()
+    expect(authStore.getState().token).toBeNull()
     expect(screen.getByRole('heading', { name: 'Войти' })).toBeTruthy()
   })
 
@@ -156,22 +154,22 @@ describe('Общий хедер', () => {
   })
 
   it.each(['/', '/login', '/signup', '/unknown'])('позволяет выйти с любой страницы и очищает сессию: %s', async (path) => {
-    useAuthStore.getState().setAuth({ token: 'old-token', username: 'admin' })
+    authStore.getState().setAuth({ token: 'old-token', username: 'admin' })
     const { queryClient } = renderApp(path)
     queryClient.setQueryData(['old-session'], [{ id: 'private' }])
     const user = userEvent.setup()
     const header = screen.getByRole('banner')
     await user.click(within(header).getByRole('button', { name: 'Выйти' }))
     expect(await screen.findByRole('heading', { name: 'Войти' })).toBeTruthy()
-    expect(useAuthStore.getState().token).toBeNull()
-    expect(useChatStore.getState().currentChannelId).toBeNull()
-    expect(useChatStore.getState().modal).toBeNull()
+    expect(authStore.getState().token).toBeNull()
+    expect(chatStore.getState().currentChannelId).toBeNull()
+    expect(chatStore.getState().modal).toBeNull()
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
     expect(JSON.parse(localStorage.getItem('hexlet-chat-auth')).state.token).toBeNull()
   })
 
   it('по ссылке в хедере открывает чат авторизованного пользователя', async () => {
-    useAuthStore.getState().setAuth({ token: 'old-token', username: 'admin' })
+    authStore.getState().setAuth({ token: 'old-token', username: 'admin' })
     renderApp('/unknown')
     const user = userEvent.setup()
     await user.click(screen.getByRole('link', { name: 'Hexlet Chat' }))
@@ -179,7 +177,7 @@ describe('Общий хедер', () => {
   })
 
   it('поздний ответ формы входа не отменяет выход через хедер', async () => {
-    useAuthStore.getState().setAuth({ token: 'old-token', username: 'admin' })
+    authStore.getState().setAuth({ token: 'old-token', username: 'admin' })
     let finish
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise((resolve) => {
       finish = () => resolve(Response.json({ token: 'late-token', username: 'admin' }))
@@ -187,12 +185,12 @@ describe('Общий хедер', () => {
     renderApp('/login')
     await screen.findByRole('heading', { name: 'Войти' })
     const user = userEvent.setup()
-    await user.type(screen.getByLabelText(/Имя пользователя/), 'admin')
+    await user.type(screen.getByLabelText(/Ваш ник/), 'admin')
     await user.type(screen.getByLabelText(/^Пароль/), 'admin')
     await user.click(screen.getByRole('button', { name: 'Войти' }))
     await user.click(screen.getByRole('button', { name: 'Выйти' }))
     await act(async () => finish())
-    expect(useAuthStore.getState().token).toBeNull()
+    expect(authStore.getState().token).toBeNull()
     expect(screen.getByRole('heading', { name: 'Войти' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Выйти' })).toBeNull()
   })

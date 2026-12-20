@@ -1,17 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import renderApp from './renderApp.jsx'
-import useAuthStore from '../src/stores/authStore.js'
+import renderApp, { authStore } from './renderApp.jsx'
 import login from '../src/api/login.js'
 
 const fillLogin = async (user, password = 'admin') => {
-  await user.type(screen.getByLabelText(/Имя пользователя/), 'admin')
+  await user.type(await screen.findByLabelText(/Ваш ник/), 'admin')
   await user.type(screen.getByLabelText(/^Пароль/), password)
 }
 
 beforeEach(() => {
-  useAuthStore.getState().clearAuth()
+  authStore.getState().clearAuth()
   localStorage.clear()
   vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(Response.json([])))
 })
@@ -58,7 +57,7 @@ describe('Авторизация', () => {
     await fillLogin(user, 'wrong-password')
     await user.click(screen.getByRole('button', { name: 'Войти' }))
     expect((await screen.findByRole('alert')).textContent).toBe('Неверные имя пользователя или пароль')
-    expect(useAuthStore.getState().token).toBeNull()
+    expect(authStore.getState().token).toBeNull()
     expect(screen.getByRole('button', { name: 'Войти' }).disabled).toBe(false)
     await user.clear(screen.getByLabelText(/^Пароль/))
     await user.type(screen.getByLabelText(/^Пароль/), 'admin')
@@ -71,10 +70,10 @@ describe('Авторизация', () => {
     localStorage.setItem('hexlet-chat-auth', JSON.stringify({
       state: { token: 'saved-token', username: 'admin' }, version: 0,
     }))
-    await useAuthStore.persist.rehydrate()
+    await authStore.persist.rehydrate()
     const user = userEvent.setup()
     renderApp()
-    expect(screen.getByRole('heading', { name: 'Чат' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Чат' })).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Выйти' }))
     expect(await screen.findByRole('heading', { name: 'Войти' })).toBeTruthy()
     expect(JSON.parse(localStorage.getItem('hexlet-chat-auth')).state.token).toBeNull()
@@ -86,7 +85,7 @@ describe('Авторизация', () => {
   })
 
   it.each([
-    ['сети', () => Promise.reject(new TypeError('Failed to fetch')), /Ошибка сети/],
+    ['сети', () => Promise.reject(new TypeError('Failed to fetch')), /Ошибка соединения/],
     ['сервера', () => Promise.resolve(Response.json({}, { status: 500 })), /Не удалось войти/],
   ])('показывает ошибку %s и разблокирует форму', async (_name, response, message) => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(response)
@@ -96,7 +95,7 @@ describe('Авторизация', () => {
     await user.click(screen.getByRole('button', { name: 'Войти' }))
     expect((await screen.findByRole('alert')).textContent).toMatch(message)
     await waitFor(() => expect(screen.getByRole('button', { name: 'Войти' }).disabled).toBe(false))
-    expect(useAuthStore.getState().token).toBeNull()
+    expect(authStore.getState().token).toBeNull()
   })
 
   it.each([

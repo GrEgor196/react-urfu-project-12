@@ -2,15 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import cleanText from '../src/utils/cleanText.js'
-import renderApp from './renderApp.jsx'
-import useAuthStore from '../src/stores/authStore.js'
-import useChatStore from '../src/stores/chatStore.js'
+import renderApp, { authStore, chatStore } from './renderApp.jsx'
 import sendMessage from '../src/api/sendMessage.js'
 import mutateChannel from '../src/api/channels.js'
 
 beforeEach(() => {
-  useAuthStore.getState().setAuth({ token: 'test-token', username: 'admin' })
-  useChatStore.getState().reset()
+  authStore.getState().setAuth({ token: 'test-token', username: 'admin' })
+  chatStore.getState().reset()
 })
 
 function mockApi({ foreignChannel = false, failMessage = false } = {}) {
@@ -121,12 +119,12 @@ describe('Фильтрация текста', () => {
     await user.click(channel)
     const title = screen.getByRole('heading', { name: '# ****' })
     expect(title.title).toBe('****')
-    await user.click(screen.getByRole('button', { name: 'Управление каналом ****' }))
+    await user.click(screen.getByRole('button', { name: 'Управление каналом' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Переименовать' }))
     expect(await screen.findByRole('dialog')).toBeTruthy()
     expect(screen.getByLabelText(/Имя канала/).value).toBe('****')
     await user.click(screen.getByRole('button', { name: 'Отменить' }))
-    await user.click(screen.getByRole('button', { name: 'Управление каналом ****' }))
+    await user.click(screen.getByRole('button', { name: 'Управление каналом' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Удалить' }))
     expect(await screen.findByText('Удалить канал «****» и все его сообщения?')).toBeTruthy()
   })
@@ -134,7 +132,7 @@ describe('Фильтрация текста', () => {
   it('проверяет уникальность после фильтрации при создании', async () => {
     const api = mockApi({ foreignChannel: true })
     const { user } = await openChat()
-    await user.click(screen.getByRole('button', { name: 'Добавить канал' }))
+    await user.click(screen.getByRole('button', { name: '+' }))
     const input = await screen.findByLabelText(/Имя канала/)
     await user.type(input, 'shit{Enter}')
     expect(await screen.findByText('Канал с таким именем уже существует')).toBeTruthy()
@@ -142,7 +140,7 @@ describe('Фильтрация текста', () => {
     await user.clear(input)
     await user.type(input, 'хуй{Enter}')
     expect(await screen.findByRole('button', { name: '# ***' })).toBeTruthy()
-    expect(useChatStore.getState().currentChannelId).toBe('3')
+    expect(chatStore.getState().currentChannelId).toBe('3')
     expect(JSON.parse(api.mutations()[0][1].body).name).toBe('***')
   })
 
@@ -150,7 +148,7 @@ describe('Фильтрация текста', () => {
     const api = mockApi()
     api.state.channels.push({ id: '4', name: '****', removable: true })
     const { user } = await openChat()
-    await user.click(screen.getByRole('button', { name: 'Управление каналом custom' }))
+    await user.click(within(screen.getByRole('button', { name: '# custom' }).parentElement).getByRole('button', { name: 'Управление каналом' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Переименовать' }))
     const dialog = await screen.findByRole('dialog')
     const input = within(dialog).getByLabelText(/Имя канала/)

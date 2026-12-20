@@ -3,8 +3,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import useAuthStore from '../stores/authStore.js'
 import cacheMessage from '../utils/messageCache.js'
 import cacheChannel from '../utils/channelCache.js'
+import useAppStores from '../stores/StoresContext.js'
 
 export default function useChatSocket(socket) {
+  const stores = useAppStores()
+  const { authStore } = stores
   const token = useAuthStore((state) => state.token)
   const queryClient = useQueryClient()
   const subscribe = useCallback((onChange) => {
@@ -23,10 +26,10 @@ export default function useChatSocket(socket) {
   useEffect(() => {
     if (!socket || !token) return
     let active = true
-    const isCurrentSession = () => active && useAuthStore.getState().token === token
+    const isCurrentSession = () => active && authStore.getState().token === token
     const onMessage = async (message) => {
       if (!isCurrentSession() || !message?.id) return
-      await cacheMessage(queryClient, token, message)
+      await cacheMessage(queryClient, token, message, stores)
       if (isCurrentSession()) {
         // A fresh snapshot also covers messages missed during an in-flight request.
         await queryClient.invalidateQueries({ queryKey: ['chat', token, 'messages'] })
@@ -39,7 +42,7 @@ export default function useChatSocket(socket) {
     }
     const onChannel = (type) => async (channel) => {
       if (!isCurrentSession() || !channel?.id) return
-      await cacheChannel(queryClient, token, type, channel)
+      await cacheChannel(queryClient, token, type, channel, stores)
       if (isCurrentSession()) {
         queryClient.invalidateQueries({ queryKey: ['chat', token] })
       }
@@ -61,7 +64,7 @@ export default function useChatSocket(socket) {
       socket.off('renameChannel', onRenameChannel)
       socket.off('removeChannel', onRemoveChannel)
     }
-  }, [socket, token, queryClient])
+  }, [socket, token, queryClient, authStore, stores])
 
   return connected
 }

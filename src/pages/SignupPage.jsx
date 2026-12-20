@@ -7,8 +7,10 @@ import signup from '../api/signup.js'
 import useAuthStore from '../stores/authStore.js'
 import useLogout from '../hooks/useLogout.js'
 import { reportUnexpectedError } from '../monitoring.js'
+import useAppStores from '../stores/StoresContext.js'
 
 export default function SignupPage() {
+  const { authStore } = useAppStores()
   const { t } = useTranslation()
   const navigate = useNavigate()
   const setAuth = useAuthStore((state) => state.setAuth)
@@ -35,17 +37,17 @@ export default function SignupPage() {
 
   const handleSubmit = async ({ username, password }) => {
     if (form.submitting) return
-    const sessionVersion = useAuthStore.getState().sessionVersion
+    const sessionVersion = authStore.getState().sessionVersion
     setError(null)
     try {
       const auth = await signup({ username: username.trim(), password })
-      if (!active.current || useAuthStore.getState().sessionVersion !== sessionVersion) return
+      if (!active.current || authStore.getState().sessionVersion !== sessionVersion) return
       logout()
       setAuth(auth)
       navigate('/', { replace: true })
     } catch (error) {
       reportUnexpectedError(error, { area: 'signup' })
-      if (!active.current || useAuthStore.getState().sessionVersion !== sessionVersion) return
+      if (!active.current || authStore.getState().sessionVersion !== sessionVersion) return
       if (error.status === 409) {
         form.setFieldError('username', t(`errors.${error.code ?? 'unknown'}`))
         usernameInput.current?.focus()

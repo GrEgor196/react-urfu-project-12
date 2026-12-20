@@ -1,13 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { notifications, notificationsStore } from '@mantine/notifications'
-import renderApp from './renderApp.jsx'
-import useAuthStore from '../src/stores/authStore.js'
-import useChatStore from '../src/stores/chatStore.js'
+import { notifications } from '@mantine/notifications'
+import renderApp, { authStore, chatStore, notificationsStore } from './renderApp.jsx'
 
 const loadError = 'Не удалось загрузить данные. Попробуйте ещё раз.'
-const connectionError = 'Соединение потеряно. Проверьте подключение к сети.'
+const connectionError = 'Ошибка соединения'
 
 function mockApi(mutation) {
   const state = {
@@ -42,9 +40,9 @@ async function openChat() {
 const toasts = () => notificationsStore.getState().notifications
 
 beforeEach(() => {
-  notifications.clean()
-  useAuthStore.getState().setAuth({ token: 'test-token', username: 'admin' })
-  useChatStore.getState().reset()
+  notifications.clean(notificationsStore)
+  authStore.getState().setAuth({ token: 'test-token', username: 'admin' })
+  chatStore.getState().reset()
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
   vi.spyOn(notifications, 'show')
 })
@@ -113,7 +111,7 @@ describe('Уведомления', () => {
   })
 
   it('показывает отсутствие сети гостю и закрывает уведомление при online', async () => {
-    useAuthStore.getState().clearAuth()
+    authStore.getState().clearAuth()
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     renderApp('/login')
     expect(await screen.findByText(connectionError)).toBeTruthy()
@@ -142,9 +140,9 @@ describe('Уведомления', () => {
     const api = mockApi()
     const { user, socket } = await openChat()
     if (type === 'add') {
-      await user.click(screen.getByRole('button', { name: 'Добавить канал' }))
+      await user.click(screen.getByRole('button', { name: '+' }))
     } else {
-      await user.click(screen.getByRole('button', { name: 'Управление каналом custom' }))
+      await user.click(screen.getByRole('button', { name: 'Управление каналом' }))
       await user.click(await screen.findByRole('menuitem', { name: type === 'rename' ? 'Переименовать' : 'Удалить' }))
     }
     const dialog = await screen.findByRole('dialog')
@@ -166,12 +164,12 @@ describe('Уведомления', () => {
   it('не показывает успех при ошибке операции или отмене', async () => {
     mockApi(() => Promise.resolve(Response.json({}, { status: 500 })))
     const { user } = await openChat()
-    await user.click(screen.getByRole('button', { name: 'Добавить канал' }))
+    await user.click(screen.getByRole('button', { name: '+' }))
     let dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Отменить' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(notifications.show).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: 'Добавить канал' }))
+    await user.click(screen.getByRole('button', { name: '+' }))
     dialog = await screen.findByRole('dialog')
     await user.type(within(dialog).getByLabelText(/Имя канала/), 'new name{Enter}')
     await screen.findByRole('alert')

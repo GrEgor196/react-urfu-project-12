@@ -2,8 +2,10 @@ import { useEffect, useRef } from 'react'
 import { Notifications } from '@mantine/notifications'
 import useAuthStore from '../stores/authStore.js'
 import useToast from '../hooks/useToast.js'
+import useAppStores from '../stores/StoresContext.js'
 
 export default function AppNotifications({ socket }) {
+  const { notificationsStore } = useAppStores()
   const token = useAuthStore((state) => state.token)
   const warned = useRef(false)
   const toast = useToast()
@@ -35,5 +37,5 @@ export default function AppNotifications({ socket }) {
     }
   }, [socket, token, toast])
 
-  return <Notifications position="top-right" limit={3} autoClose={5000} zIndex={1000} />
+  return <Notifications store={notificationsStore} position="top-right" limit={3} autoClose={5000} zIndex={1000} />
 }

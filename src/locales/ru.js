@@ -6,7 +6,7 @@ export default {
       close: 'Закрыть', home: 'На главную',
     },
     auth: {
-      username: 'Имя пользователя', password: 'Пароль', confirmPassword: 'Подтвердите пароль',
+      username: 'Имя пользователя', nickname: 'Ваш ник', password: 'Пароль', confirmPassword: 'Подтвердите пароль',
       login: 'Войти', signup: 'Регистрация', register: 'Зарегистрироваться',
       loginLink: 'Уже есть аккаунт? Войти', togglePassword: 'Показать или скрыть пароль',
     },
@@ -16,9 +16,9 @@ export default {
       uniqueChannel: 'Канал с таким именем уже существует', messageRequired: 'Введите сообщение',
     },
     channels: {
-      title: 'Каналы', add: 'Добавить канал', rename: 'Переименовать', remove: 'Удалить',
+      title: 'Каналы', add: '+', rename: 'Переименовать', remove: 'Удалить',
       empty: 'Каналов пока нет', name: 'Имя канала', select: 'Выберите канал',
-      label: '# {{name}}', manage: 'Управление каналом {{name}}',
+      label: '# {{name}}', manage: 'Управление каналом',
       modal: { add: 'Добавить канал', rename: 'Переименовать канал', remove: 'Удалить канал' },
       confirmRemove: 'Удалить канал «{{name}}» и все его сообщения?',
     },
@@ -39,7 +39,7 @@ export default {
     notifications: {
       label: 'Уведомление', close: 'Закрыть уведомление',
       loadError: 'Не удалось загрузить данные. Попробуйте ещё раз.',
-      connectionError: 'Соединение потеряно. Проверьте подключение к сети.',
+      connectionError: 'Ошибка соединения',
       channel: { add: 'Канал создан', rename: 'Канал переименован', remove: 'Канал удалён' },
     },
     notFound: { title: '404 — Страница не найдена', description: 'Проверьте адрес или вернитесь на главную страницу.' },
@@ -50,7 +50,7 @@ export default {
     },
     errors: {
       unknown: 'Произошла ошибка. Попробуйте ещё раз.',
-      network: 'Ошибка сети. Проверьте подключение и попробуйте ещё раз.',
+      network: 'Ошибка соединения',
       chatLoad: 'Не удалось загрузить данные чата',
       retryAdvice: 'Проверьте подключение и попробуйте ещё раз.',
       invalidResponse: 'Некорректный ответ сервера.',

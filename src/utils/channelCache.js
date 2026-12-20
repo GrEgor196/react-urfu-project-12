@@ -1,14 +1,11 @@
-import useAuthStore from '../stores/authStore.js'
-import useChatStore from '../stores/chatStore.js'
-
-export default async function cacheChannel(queryClient, token, type, channel) {
+export default async function cacheChannel(queryClient, token, type, channel, { authStore, chatStore }) {
   const channelsKey = ['chat', token, 'channels']
   const messagesKey = ['chat', token, 'messages']
   await Promise.all([
     queryClient.cancelQueries({ queryKey: channelsKey }),
     ...(type === 'remove' ? [queryClient.cancelQueries({ queryKey: messagesKey })] : []),
   ])
-  if (useAuthStore.getState().token !== token) return
+  if (authStore.getState().token !== token) return
 
   queryClient.setQueryData(channelsKey, (channels) => {
     if (!channels) return undefined
@@ -20,7 +17,7 @@ export default async function cacheChannel(queryClient, token, type, channel) {
 
   if (type === 'remove') {
     queryClient.setQueryData(messagesKey, (messages) => messages?.filter(({ channelId }) => channelId !== channel.id))
-    const state = useChatStore.getState()
+    const state = chatStore.getState()
     if (state.currentChannelId === channel.id) {
       const channels = queryClient.getQueryData(channelsKey) ?? []
       state.setCurrentChannelId((channels.find(({ name }) => name === 'general') ?? channels[0])?.id ?? null)

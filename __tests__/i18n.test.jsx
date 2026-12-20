@@ -4,7 +4,6 @@ import { readdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import createI18n from '../src/i18n.js'
 import init from '../src/init.jsx'
-import useAuthStore from '../src/stores/authStore.js'
 
 afterEach(() => {
   cleanup()
@@ -49,7 +48,7 @@ describe('Интернационализация', () => {
   })
 
   it('init инициализирует провайдер и метаданные страницы до рендера', async () => {
-    useAuthStore.getState().clearAuth()
+    localStorage.clear()
     window.history.replaceState(null, '', '/login')
     document.documentElement.lang = 'en'
     document.title = 'Old title'

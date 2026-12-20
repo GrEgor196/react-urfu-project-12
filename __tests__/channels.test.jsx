@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import renderApp from './renderApp.jsx'
-import useAuthStore from '../src/stores/authStore.js'
-import useChatStore from '../src/stores/chatStore.js'
+import renderApp, { authStore, chatStore } from './renderApp.jsx'
 
 function mockApi(mutation) {
   const state = {
@@ -43,28 +41,28 @@ async function openChat() {
 }
 
 async function openMenu(user, action) {
-  await user.click(screen.getByRole('button', { name: 'Управление каналом custom' }))
+  await user.click(screen.getByRole('button', { name: 'Управление каналом' }))
   await user.click(await screen.findByRole('menuitem', { name: action }))
   return screen.findByRole('dialog')
 }
 
 beforeEach(() => {
-  useAuthStore.getState().setAuth({ token: 'test-token', username: 'admin' })
-  useChatStore.getState().reset()
+  authStore.getState().setAuth({ token: 'test-token', username: 'admin' })
+  chatStore.getState().reset()
 })
 
 describe('Управление каналами', () => {
   it('создаёт канал по Enter и переводит автора в него', async () => {
     const api = mockApi()
     const { user, queryClient } = await openChat()
-    await user.click(screen.getByRole('button', { name: 'Добавить канал' }))
+    await user.click(screen.getByRole('button', { name: '+' }))
     const input = await screen.findByLabelText(/Имя канала/)
     await waitFor(() => expect(document.activeElement).toBe(input))
     await user.type(input, '  new channel  {Enter}')
     const button = await screen.findByRole('button', { name: '# new channel' })
     expect(button.getAttribute('aria-pressed')).toBe('true')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(useChatStore.getState().currentChannelId).toBe('4')
+    expect(chatStore.getState().currentChannelId).toBe('4')
     expect(api.mutations()).toHaveLength(1)
     expect(JSON.parse(api.mutations()[0][1].body)).toEqual({ name: 'new channel' })
     expect(api.mutations()[0][1].headers.Authorization).toBe('Bearer test-token')
@@ -79,7 +77,7 @@ describe('Управление каналами', () => {
   ])('не создаёт канал с некорректным именем: %j', async (name, error) => {
     const api = mockApi()
     const { user } = await openChat()
-    await user.click(screen.getByRole('button', { name: 'Добавить канал' }))
+    await user.click(screen.getByRole('button', { name: '+' }))
     const input = await screen.findByLabelText(/Имя канала/)
     await user.type(input, `${name}{Enter}`)
     expect(await screen.findByText(error)).toBeTruthy()
@@ -89,7 +87,7 @@ describe('Управление каналами', () => {
   it.each(['abc', 'a'.repeat(20)])('принимает граничную длину: %s', async (name) => {
     mockApi()
     const { user } = await openChat()
-    await user.click(screen.getByRole('button', { name: 'Добавить канал' }))
+    await user.click(screen.getByRole('button', { name: '+' }))
     await user.type(await screen.findByLabelText(/Имя канала/), `${name}{Enter}`)
     expect(await screen.findByRole('button', { name: `# ${name}` })).toBeTruthy()
   })
@@ -97,15 +95,15 @@ describe('Управление каналами', () => {
   it('не показывает управление защищёнными каналами', async () => {
     mockApi()
     await openChat()
-    expect(screen.queryByRole('button', { name: 'Управление каналом general' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Управление каналом random' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Управление каналом custom' })).toBeTruthy()
+    expect(within(screen.getByRole('button', { name: '# general' }).parentElement).queryByRole('button', { name: 'Управление каналом' })).toBeNull()
+    expect(within(screen.getByRole('button', { name: '# random' }).parentElement).queryByRole('button', { name: 'Управление каналом' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Управление каналом' })).toBeTruthy()
   })
 
   it('возвращает фокус на кнопку меню после Escape без открытия модалки', async () => {
     mockApi()
     const { user } = await openChat()
-    const trigger = screen.getByRole('button', { name: 'Управление каналом custom' })
+    const trigger = screen.getByRole('button', { name: 'Управление каналом' })
     await user.click(trigger)
     await screen.findByRole('menuitem', { name: 'Переименовать' })
     await user.keyboard('{Escape}')
@@ -125,7 +123,7 @@ describe('Управление каналами', () => {
     await user.type(input, 'renamed{Enter}')
     expect(await screen.findByRole('button', { name: '# renamed' })).toBeTruthy()
     expect(api.mutations()[0][1].method).toBe('PATCH')
-    expect(useChatStore.getState().currentChannelId).toBe('1')
+    expect(chatStore.getState().currentChannelId).toBe('1')
   })
 
   it('запрещает повторяющееся имя при переименовании, но разрешает своё', async () => {
@@ -154,7 +152,7 @@ describe('Управление каналами', () => {
     await waitFor(() => expect(document.activeElement).toBe(submit))
     await user.keyboard('{Enter}')
     await waitFor(() => expect(screen.queryByRole('button', { name: '# custom' })).toBeNull())
-    expect(useChatStore.getState().currentChannelId).toBe('1')
+    expect(chatStore.getState().currentChannelId).toBe('1')
     expect(queryClient.getQueryData(['chat', 'test-token', 'messages'])).toEqual([])
     expect(screen.queryByText('Сообщение удаляемого канала')).toBeNull()
     expect(api.mutations()[0][1].method).toBe('DELETE')
@@ -179,7 +177,7 @@ describe('Управление каналами', () => {
       }
     }))
     const { user } = await openChat()
-    await user.click(screen.getByRole('button', { name: 'Добавить канал' }))
+    await user.click(screen.getByRole('button', { name: '+' }))
     await user.type(await screen.findByLabelText(/Имя канала/), 'new channel{Enter}')
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByRole('button', { name: 'Сохранить' }).disabled).toBe(true)
@@ -197,7 +195,7 @@ describe('Управление каналами', () => {
   ])('сохраняет введённое имя при ошибке %s', async (_label, response) => {
     const api = mockApi(response)
     const { user } = await openChat()
-    await user.click(screen.getByRole('button', { name: 'Добавить канал' }))
+    await user.click(screen.getByRole('button', { name: '+' }))
     await user.type(await screen.findByLabelText(/Имя канала/), 'new channel{Enter}')
     expect(await screen.findByRole('alert')).toBeTruthy()
     expect(screen.getByLabelText(/Имя канала/).value).toBe('new channel')
@@ -212,17 +210,17 @@ describe('Управление каналами', () => {
     api.state.channels.push(channel)
     await act(async () => socket.emit('newChannel', channel))
     await screen.findByRole('button', { name: '# remote' })
-    expect(useChatStore.getState().currentChannelId).toBe('1')
+    expect(chatStore.getState().currentChannelId).toBe('1')
     await user.click(screen.getByRole('button', { name: '# remote' }))
     const renamed = { ...channel, name: 'remote-renamed' }
     api.state.channels = api.state.channels.map((item) => item.id === channel.id ? renamed : item)
     await act(async () => socket.emit('renameChannel', renamed))
     await screen.findByRole('button', { name: '# remote-renamed' })
-    expect(useChatStore.getState().currentChannelId).toBe('4')
+    expect(chatStore.getState().currentChannelId).toBe('4')
     api.state.channels = api.state.channels.filter(({ id }) => id !== '4')
     await act(async () => socket.emit('removeChannel', { id: '4' }))
     await waitFor(() => expect(screen.queryByRole('button', { name: '# remote-renamed' })).toBeNull())
-    expect(useChatStore.getState().currentChannelId).toBe('1')
+    expect(chatStore.getState().currentChannelId).toBe('1')
     expect(queryClient.getQueryData(['chat', 'test-token', 'channels'])).toHaveLength(3)
   })
 
@@ -233,17 +231,17 @@ describe('Управление каналами', () => {
     api.state.channels = api.state.channels.filter(({ id }) => id !== '3')
     await act(async () => socket.emit('removeChannel', { id: '3' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(useChatStore.getState().modal).toBeNull()
+    expect(chatStore.getState().modal).toBeNull()
   })
 
   it('очищает сессию при 401 на мутации', async () => {
     mockApi(() => Promise.resolve(Response.json({}, { status: 401 })))
     const { user, queryClient } = await openChat()
-    await user.click(screen.getByRole('button', { name: 'Добавить канал' }))
+    await user.click(screen.getByRole('button', { name: '+' }))
     await user.type(await screen.findByLabelText(/Имя канала/), 'new channel{Enter}')
     expect(await screen.findByRole('heading', { name: 'Войти' })).toBeTruthy()
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
-    expect(useChatStore.getState().modal).toBeNull()
+    expect(chatStore.getState().modal).toBeNull()
   })
 
   it('снимает подписки каналов при размонтировании', async () => {
